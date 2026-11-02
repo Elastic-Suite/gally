@@ -55,6 +55,20 @@ export class Switch {
   }
 
   /**
+   * Asserts whether the switch is disabled or not.
+   *
+   * @param disabled - Expected state of the switch (default: true)
+   */
+  public async expectToBeDisabled(disabled: boolean = true): Promise<void> {
+    const checkbox = this.getSwitch().locator("input[type='checkbox']")
+    if (disabled) {
+      await expect(checkbox).toBeDisabled()
+    } else {
+      await expect(checkbox).toBeEnabled()
+    }
+  }
+
+  /**
    * Checks if the switch is currently active (checked).
    *
    * @returns A boolean indicating whether the switch is active
