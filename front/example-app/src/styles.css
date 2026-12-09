@@ -1410,6 +1410,11 @@ a:hover {
 .product-card-badge--material {
   background: var(--indigo-800);
 }
+/* Black for shop-only products: apart from the coral promotions, indigo facts and green eco.
+   docs/specs/feature-exclusive-badge.md */
+.product-card-badge--exclusive {
+  background: var(--gray-900);
+}
 
 /* The eco mark (docs/specs/feature-eco-badge.md). Position only — this wrapper changes which corner
    the pill anchors to and nothing else, so there is still one badge idiom rather than two.
@@ -2808,6 +2813,48 @@ a:hover {
 }
 .category-nav-submenu li a.active {
   font-weight: 600;
+}
+/* Third level: a row with children opens a second panel beside it. Count right after the
+   label, only the chevron on the right edge. See docs/specs/feature-category-nav-third-level.md. */
+.category-nav-submenu li.has-children {
+  position: relative;
+}
+.category-nav-submenu li.has-children > a {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.category-nav-submenu li.has-children > a::after {
+  content: '';
+  flex: none;
+  width: 0.35em;
+  height: 0.35em;
+  margin-left: auto;
+  border-right: 0.1rem solid currentColor;
+  border-bottom: 0.1rem solid currentColor;
+  transform: rotate(-45deg);
+}
+.category-nav-submenu li.has-children > a > span {
+  margin-right: 1rem; /* keeps the count clear of the chevron on the widest row */
+}
+.category-nav-submenu li.open > a {
+  background: var(--indigo-50);
+  color: var(--indigo-700);
+}
+/* Flush with the first panel (borders overlap by 1px): a gap would close it while the pointer
+   crosses. Which row is open, and the delay before switching, live in CategoryNav.tsx. */
+.category-nav-submenu-nested {
+  top: calc(-0.5rem - 1px);
+  left: calc(100% - 1px);
+}
+.category-nav-see-all {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--gray-200);
+}
+.category-nav-submenu .category-nav-see-all a {
+  font-weight: 600;
+  color: var(--indigo-700);
 }
 
 /* ─── Recommendations ────────────────────────────────────── */

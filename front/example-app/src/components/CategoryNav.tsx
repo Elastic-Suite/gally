@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
+import { useTranslation } from 'react-i18next'
 import Link from './LocaleLink'
 import { useCatalog } from '../contexts/CatalogContext'
 import { ICategoryNode } from '../sdk/catalogs'
@@ -66,6 +67,7 @@ function CategoryItem({
   activeCode?: string
   trail: Set<string>
 }) {
+  const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const hasChildren = cat.children && cat.children.length > 0
 
@@ -89,7 +91,128 @@ function CategoryItem({
         {cat.name}
       </Link>
       {hasChildren && open && (
-        <ul className="category-nav-submenu">
+        <Submenu
+          cat={cat}
+          activeCode={activeCode}
+          trail={trail}
+          seeAll={t('nav.seeAll', { name: cat.name })}
+        />
+      )}
+    </li>
+  )
+}
+
+// While a third-level panel is open, hovering another row switches to it only after this
+// delay. A pointer heading diagonally for the open panel crosses other rows on the way; if it
+// reaches the panel within the delay, the switch is cancelled and the panel stays.
+const SWITCH_DELAY_MS = 150
+
+// The dropdown. One third-level panel at a time, held here rather than on CSS :hover: with a
+// CSS close delay the old panel lingered under the new one while the pointer moved down the list.
+// Mounted only while the top item is hovered, so the open row resets each time it closes.
+function Submenu({
+  cat,
+  activeCode,
+  trail,
+  seeAll,
+}: {
+  cat: ICategoryNode
+  activeCode?: string
+  trail: Set<string>
+  seeAll: string
+}) {
+  const [openRow, setOpenRow] = useState<string | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+  }
+  useEffect(() => cancel, [])
+
+  // Nothing open yet, or back on the open row: act now. Otherwise switch after the delay.
+  const enter = (id: string) => {
+    cancel()
+    if (openRow === null || openRow === id) setOpenRow(id)
+    else timer.current = setTimeout(() => setOpenRow(id), SWITCH_DELAY_MS)
+  }
+  // Keyboard focus never waits.
+  const focus = (id: string) => {
+    cancel()
+    setOpenRow(id)
+  }
+
+  return (
+    <ul className="category-nav-submenu">
+      {cat.children!.map((child) => (
+        <SubmenuItem
+          key={child.id}
+          cat={child}
+          activeCode={activeCode}
+          trail={trail}
+          open={openRow === child.id}
+          onEnter={() => enter(child.id)}
+          onLeave={cancel}
+          onFocus={() => focus(child.id)}
+        />
+      ))}
+      <li
+        className="category-nav-see-all"
+        onMouseEnter={() => enter('')}
+        onMouseLeave={cancel}
+        onFocus={() => focus('')}
+      >
+        <Link href={`/category/${cat.id}`}>
+          {seeAll}
+          <Count cat={cat} />
+        </Link>
+      </li>
+    </ul>
+  )
+}
+
+// A row of the dropdown, with its children in a second panel beside it while it is the open row.
+// The panel is a descendant of this <li> (and of the top <li>), so moving into it fires no
+// mouseleave on either. It sits flush with the dropdown (styles.css): a gap would lose it mid-move.
+function SubmenuItem({
+  cat,
+  activeCode,
+  trail,
+  open,
+  onEnter,
+  onLeave,
+  onFocus,
+}: {
+  cat: ICategoryNode
+  activeCode?: string
+  trail: Set<string>
+  open: boolean
+  onEnter: () => void
+  onLeave: () => void
+  onFocus: () => void
+}) {
+  const hasChildren = cat.children && cat.children.length > 0
+  const className =
+    [hasChildren && 'has-children', hasChildren && open && 'open']
+      .filter(Boolean)
+      .join(' ') || undefined
+  return (
+    <li
+      className={className}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onFocus={onFocus}
+    >
+      <Link
+        href={`/category/${cat.id}`}
+        className={linkClass(cat.id, activeCode, trail)}
+        aria-current={activeCode === cat.id ? 'page' : undefined}
+        aria-expanded={hasChildren ? open : undefined}
+      >
+        {cat.name}
+        <Count cat={cat} />
+      </Link>
+      {hasChildren && open && (
+        <ul className="category-nav-submenu category-nav-submenu-nested">
           {cat.children!.map((child) => (
             <li key={child.id}>
               <Link
@@ -98,20 +221,23 @@ function CategoryItem({
                 aria-current={activeCode === child.id ? 'page' : undefined}
               >
                 {child.name}
-                {/* No count for a virtual category: the tree's count is always 0 for one. */}
-                {!child.isVirtual && (
-                  <>
-                    {' '}
-                    <span style={{ opacity: 0.5, fontSize: '0.8em' }}>
-                      ({child.count})
-                    </span>
-                  </>
-                )}
+                <Count cat={child} />
               </Link>
             </li>
           ))}
         </ul>
       )}
     </li>
+  )
+}
+
+// No count for a virtual category: the tree's count is always 0 for one.
+function Count({ cat }: { cat: ICategoryNode }) {
+  if (cat.isVirtual) return null
+  return (
+    <>
+      {' '}
+      <span style={{ opacity: 0.5, fontSize: '0.8em' }}>({cat.count})</span>
+    </>
   )
 }

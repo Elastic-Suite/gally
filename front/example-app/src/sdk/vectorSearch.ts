@@ -233,12 +233,14 @@ export const VECTOR_DEMO_QUERIES: Record<string, string[]> = {
     'a present for a child',
     'fountain pen',
   ],
-  papershop_fr: [
-    'siège de bureau',
-    'carnet de notes',
-    'aménager un bureau à la maison',
-    'stylo plume',
-  ],
+  // Only queries where keyword search finds 0 and the vector top hits are relevant. Both are
+  // intents, not synonyms: one pulls desks, lamps and chairs, the other the agendas (the shop
+  // never says "planning").
+  // No control here, on purpose: the French model is weak, and every other candidate tried
+  // either returned keyword hits or put unrelated books in the top 5. Measured 2026-12-08, see
+  // docs/specs/feature-vector-demo-queries-per-catalog.md. Listed in VECTOR_LISTS_WITHOUT_CONTROL
+  // below, so the homepage shows both as examples.
+  papershop_fr: ['aménager mon bureau', 'organiser son planning'],
   // "Füllfederhalter" is the showcase: no product uses the word, so keyword search finds nothing,
   // and vector search returns every "Füllhalter".
   papershop_de: ['Füllfederhalter', 'Notizbuch', 'Märchen'],
@@ -249,4 +251,19 @@ export function getVectorDemoQueries(
   localizedCatalog: string | undefined
 ): string[] {
   return (localizedCatalog && VECTOR_DEMO_QUERIES[localizedCatalog]) || []
+}
+
+/** The lists above whose last entry is not a control: every entry is an example. */
+const VECTOR_LISTS_WITHOUT_CONTROL = new Set(['papershop_fr'])
+
+/** The example requests of this catalogue, without its control, at most 3. */
+export function getVectorExampleQueries(
+  localizedCatalog: string | undefined
+): string[] {
+  const queries = getVectorDemoQueries(localizedCatalog)
+  const examples =
+    localizedCatalog && VECTOR_LISTS_WITHOUT_CONTROL.has(localizedCatalog)
+      ? queries
+      : queries.slice(0, -1)
+  return examples.slice(0, 3)
 }

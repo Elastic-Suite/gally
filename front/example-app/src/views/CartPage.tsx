@@ -19,7 +19,7 @@ export default function CartPage() {
   const { t } = useTranslation('cart')
   const { items, removeFromCart, updateQty, total, itemCount, ready } =
     useCart()
-  const { formatPrice, categories } = useCatalog()
+  const { formatPrice, categories, selectedCatalog } = useCatalog()
   const router = useRouter()
   const localeHref = useLocaleHref()
   // Cross-sell rules seeded with every product in the cart. Cart lines carry the parent SKU in
@@ -200,7 +200,7 @@ export default function CartPage() {
       {recommendations.length > 0 && (
         <section className="recommendations">
           <ProductSlider
-            title={t('recommendations')}
+            title={t('recommendations', { context: selectedCatalog?.code })}
             products={recommendations}
           />
         </section>

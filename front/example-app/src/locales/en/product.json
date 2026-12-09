@@ -5,6 +5,7 @@
     "pureMaterial": "100% {{material}}",
     "eco": "Sustainable materials",
     "ecoShort": "Eco",
+    "exclusive": "Exclusive",
     "outOfStock": "Out of Stock",
     "addToCart": "Add to cart",
     "chooseOptions": "Choose options",
@@ -24,6 +25,13 @@
     "addToCart": "Add to Cart",
     "wishlist": "Wishlist",
     "notFound": "Product not found",
-    "recommendations": "You May Also Like"
+    "recommendations": "You May Also Like",
+    "recommendations_papershop": "On the same shelf",
+    "recommendations_toolbox": "In the same aisle",
+    "recommendations_fashion": "In the same spirit",
+    "upsell": "Premium picks",
+    "upsell_papershop": "Our finest pieces",
+    "upsell_toolbox": "For the most demanding DIYers",
+    "upsell_fashion": "Statement pieces"
   }
 }

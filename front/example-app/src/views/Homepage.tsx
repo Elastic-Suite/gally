@@ -10,7 +10,7 @@ import HomeHero from '../components/HomeHero'
 import HomePromoCards from '../components/HomePromoCards'
 import { useCatalog } from '../contexts/CatalogContext'
 import { HOMEPAGE_BLOCKS } from '../sdk/homepageBlocks'
-import { getVectorDemoQueries } from '../sdk/vectorSearch'
+import { getVectorExampleQueries } from '../sdk/vectorSearch'
 import Icon from '../components/Icon'
 
 // Each row shows 3 products and fetches only 3: cards hidden with CSS would still be reported by
@@ -98,9 +98,7 @@ export default function Homepage() {
   const shopCode = selectedCatalog?.code ?? ''
   const blocks = HOMEPAGE_BLOCKS[shopCode]
   const blocksKey = `homepage.blocks.${shopCode}`
-  const vectorExamples = getVectorDemoQueries(selectedLocalizedCatalog?.code)
-    .slice(0, -1)
-    .slice(0, 3)
+  const vectorExamples = getVectorExampleQueries(selectedLocalizedCatalog?.code)
 
   const trackedDisplayRef = useRef('')
 

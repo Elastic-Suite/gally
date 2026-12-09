@@ -26,6 +26,8 @@ export interface CmsPage {
   readingTime: number | null
   isFeatured: boolean
   tags: CmsOption[]
+  /** SKUs the article talks about. */
+  relatedSkus: string[]
 }
 
 // getCollection() hands back the _source already flattened and projected to CMS_FIELDS
@@ -52,6 +54,10 @@ export function getCmsFields(
     readingTime: src.reading_time ?? null,
     isFeatured: !!src.is_featured,
     tags: src.tags ?? [],
+    // One SKU comes back as a plain string, several as a list.
+    relatedSkus: ([] as unknown[])
+      .concat(src.related_skus ?? [])
+      .filter((s): s is string => typeof s === 'string' && s !== ''),
   }
 }
 

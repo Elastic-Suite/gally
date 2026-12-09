@@ -119,9 +119,9 @@ export const fetchCategoryProducts = cache(
 // is only reused while the hook's option key still matches, so a drift in either value
 // silently turns into a client refetch and the skeleton this exists to avoid.
 //
-// An empty query browses everything: the SDK needs a non-empty searchQuery to pick
-// product_search over product_catalog (which 400s without a category), and '*' is what
-// useSearch sends for the same case.
+// Only called with a real query (app/[locale]/search/page.tsx skips it otherwise; the view then
+// browses the root category). Never pad an empty query with '*': it is searched as a word and
+// returns 0 (docs/sdk-reference.md).
 export const fetchSearchProducts = cache(
   async (
     localizedCatalog: string,
@@ -132,7 +132,7 @@ export const fetchSearchProducts = cache(
       const response = await getSearchManager().search({
         localizedCatalog,
         metadata: 'product',
-        searchQuery: searchQuery || '*',
+        searchQuery,
         currentPage: 1,
         pageSize,
         isAutocomplete: false,

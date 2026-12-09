@@ -71,10 +71,11 @@ export const CATALOG_AXIS_CODES: Record<string, string[]> = {
 
 // Non-axis fields a single catalogue owns. Both drive a badge and neither varies a variant, so
 // they are not in CATALOG_AXIS_CODES: `fashion_material` feeds the material pill on Venia and
-// `llv_is_eco` the sustainability mark on the paper shop (docs/specs/feature-eco-badge.md).
+// `llv_is_eco` the sustainability mark on the paper shop (docs/specs/feature-eco-badge.md),
+// `llv_is_exclusive` its "Exclusivité" pill (docs/specs/feature-exclusive-badge.md).
 export const CATALOG_EXTRA_FIELDS: Record<string, string[]> = {
   com: ['fashion_material { label value }'],
-  papershop: ['llv_is_eco'],
+  papershop: ['llv_is_eco', 'llv_is_exclusive'],
 }
 
 /** Variant axes for one catalogue, empty for a catalogue that has none or is unknown. */
@@ -165,4 +166,7 @@ export const CMS_FIELDS = [
   'reading_time',
   'is_featured',
   'tags',
+  // The products the article talks about, sent to the recommender as cross-sell under the article
+  // (docs/specs/feature-blog-cross-sell.md).
+  'related_skus',
 ]
