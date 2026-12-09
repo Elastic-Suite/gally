@@ -100,3 +100,33 @@ rather than always rendered.
     vector top hit. The value of these queries is a measured fact, not an opinion.
 -   The seeding effect must stay keyed on `catalogCode` alone. Adding `query` to its dependencies
     makes it fight the user's typing.
+
+## Follow-up 2026-12-08: papershop_fr
+
+`papershop_fr` now offers `aménager mon bureau` and `organiser son planning`, and drops
+`siège de bureau`, `carnet de notes`, `aménager un bureau à la maison` and the control
+`stylo plume`. Both kept queries are intents, not synonyms. On request: the
+French list keeps only queries where the vector panel wins clearly. This is the one list without a
+control.
+
+Measured live with `products` (keyword) and `vectorSearchProducts` (vector) on `papershop_fr`:
+
+| Query                    | Keyword | Vector top hits                                                          |
+| ------------------------ | ------- | ------------------------------------------------------------------------ |
+| `aménager mon bureau`    | 0       | 12 of 12 office furniture: 8 desks, then a desk lamp and an office chair |
+| `organiser son planning` | 0       | 8 `Agenda` in the first 9 (a pencil at 6th), then a calendar             |
+
+About 55 other French phrasings were tried. They failed in one of two ways. Some return keyword
+hits, so the vector panel shows no gain: `bureau debout`, `crayon à papier`, `stylo à encre`,
+`calendrier`. Others put unrelated books in the vector top 5: `chaise ergonomique`,
+`roman policier`, `livre pour enfants`, `matériel de dessin`, `porte-documents`. Synonyms also
+worked (`siège de bureau` gives 7 office chairs, `crayon de bois` the 7 pencils, `planning` 8
+agendas). They were set aside for intent phrases, which make a better demo.
+`aménager un bureau à la maison`, the longer phrase the list had before, mixes 3 chairs and 3
+books in its top 6. The short forms `aménager mon bureau`, `meubler mon bureau` and
+`installer mon bureau` all return 12 of 12 office furniture. Near misses: `petite lampe`
+and `lampe de chevet` (mostly desk lamps).
+
+-   [x] Both queries measured as above.
+-   [x] Seen on the vector search page: two chips; `aménager mon bureau` gives 0 on the keyword
+        side and 8 desks, a desk lamp and an office chair as the vector top 10.

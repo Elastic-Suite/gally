@@ -9,7 +9,8 @@
     "products": "Produits",
     "searchIntelligence": "Intelligence de recherche",
     "cms": "Blog",
-    "vectorSearch": "Recherche vectorielle"
+    "vectorSearch": "Recherche vectorielle",
+    "seeAll": "Tout voir : {{name}}"
   },
   "cart": {
     "link": "Panier"

@@ -45,7 +45,7 @@ const texts = {
     actions: 'Actions'
   },
   filtersToApply: {
-    name: 'Boost "Tank dress"',
+    name: 'Legacy - Tank products first, in Dresses and searches with dress',
     model: [
       'Constant score',
       'Proportional to an attribute value',

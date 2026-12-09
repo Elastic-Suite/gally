@@ -17,8 +17,10 @@ Design picked from the mockup study `mockups/home-vector-block`, variant C.
 -   [x] The block shows an eyebrow ("Recherche vectorielle" with the sparkles icon), a title and a
         body about describing a need in your own words, in fr, en and de.
 -   [x] Below the text, one card per example request: this localized catalog's
-        `getVectorDemoQueries()` list **without its last entry** (the control), at most 3. Each card
-        shows the request in quotes and a "see the results" line.
+        `getVectorExampleQueries()` list: the demo queries **without the control**, at most 3. The
+        control is the last entry, except in a list documented as having none (`papershop_fr`,
+        whose two queries are both examples). Each card shows the request in quotes and a "see the
+        results" line.
 -   [x] A localized catalog with no list (or only a control) shows no cards: text and button only.
 -   [x] A card links to `/vector-search?q=<request>`. The page opens with that request in the box,
         and both panels show its results.
@@ -66,3 +68,11 @@ the lists was not tried; the search tracking event for a `?q=` seed was not insp
 -   **`?q=` only sets the starting query.** The reseed on catalog change stays keyed on
     `catalogCode` alone, so switching shop still replaces the query with the new shop's first
     suggestion.
+
+## Follow-up 2026-12-09: papershop_fr showed one card
+
+-   [x] `papershop_fr` shows two cards, "aménager mon bureau" and "organiser son planning". It
+        showed only the first: the homepage dropped the last entry as the control, and this list
+        has no control (see `feature-vector-demo-queries-per-catalog.md`, follow-up 2026-12-08).
+        Lists without a control are named in `VECTOR_LISTS_WITHOUT_CONTROL` in
+        `src/sdk/vectorSearch.ts`; every other catalogue keeps its cards unchanged.

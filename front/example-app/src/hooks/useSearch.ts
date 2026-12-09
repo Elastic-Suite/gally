@@ -101,17 +101,27 @@ export function useSearch(options: SearchOptions) {
 
   const doSearch = useCallback(async () => {
     if (!selectedLocalizedCatalog) return
+    const hasCategory = Boolean(optionsRef.current.categoryCode)
+    const { searchQuery } = optionsRef.current
+    // No query and no category: nothing to ask. An empty query makes the SDK send
+    // product_catalog, which fails without a category, and '*' is searched as a word and
+    // returns 0 (measured). Callers browse the root category instead; the homepage reaches
+    // this only before it has one. Same end state as the old '*' request, without the request.
+    if (!hasCategory && !searchQuery) {
+      setResult((prev) => ({
+        ...prev,
+        products: [],
+        total: 0,
+        pageCount: 0,
+        loading: false,
+        error: null,
+      }))
+      return
+    }
     setResult((prev) => ({ ...prev, loading: true, error: null }))
     try {
       const sm = getSearchManager()
-      const hasCategory = Boolean(optionsRef.current.categoryCode)
-      const { searchQuery } = optionsRef.current
-      // product_catalog requires currentCategoryId (API 400s otherwise), so whenever
-      // there's no category — regardless of whether the caller passed searchQuery as
-      // '', undefined, or omitted it entirely — force product_search mode via '*'.
-      const effectiveQuery = hasCategory
-        ? searchQuery || undefined
-        : searchQuery || '*'
+      const effectiveQuery = searchQuery || undefined
       const response = await sm.search({
         localizedCatalog: selectedLocalizedCatalog.code,
         metadata: 'product',
@@ -196,10 +206,9 @@ export function useSearch(options: SearchOptions) {
       const sm = getSearchManager()
       const hasCategory = Boolean(optionsRef.current.categoryCode)
       const { searchQuery } = optionsRef.current
-      const isSearchMode = !hasCategory && searchQuery !== undefined
-      const effectiveQuery = isSearchMode
-        ? searchQuery || '*'
-        : searchQuery || undefined
+      // Same rule as doSearch: no query and no category means no listing, so no options.
+      if (!hasCategory && !searchQuery) return []
+      const effectiveQuery = searchQuery || undefined
       try {
         return await sm.viewMoreProductFilterOption(
           {

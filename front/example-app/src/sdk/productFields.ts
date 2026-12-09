@@ -89,6 +89,8 @@ export function getProductFields(product: SearchDocument, config: GallyConfig) {
   // is truthy. Papershop writes an explicit false, but the guard is what makes this safe on a
   // catalogue that simply omits the field.
   const isEco = s.llv_is_eco === true
+  // Same guard. Papershop only (docs/specs/feature-exclusive-badge.md).
+  const isExclusive = s.llv_is_exclusive === true
   const typeId = s.type_id || 'simple'
   const description = Array.isArray(s.description)
     ? s.description[0]
@@ -107,6 +109,7 @@ export function getProductFields(product: SearchDocument, config: GallyConfig) {
     isOnSale,
     pureMaterial,
     isEco,
+    isExclusive,
     typeId,
     description,
     stock,
@@ -124,7 +127,7 @@ export interface ProductBadge {
   /** Key in the `product` i18n namespace. */
   key: string
   /** Modifier suffix on `.product-card-badge`; also the React key. */
-  variant: 'new' | 'sale' | 'material'
+  variant: 'new' | 'sale' | 'material' | 'exclusive'
   /** Interpolation values for the i18n key. */
   params?: Record<string, string>
 }
@@ -162,5 +165,9 @@ export function getProductBadges(
       params: { material: fields.pureMaterial },
     })
   }
+  // Last, so sale > new > material holds. It still shows: the data keeps exclusive products free
+  // of sale and new (docs/specs/feature-exclusive-badge.md).
+  if (fields.isExclusive)
+    badges.push({ key: 'card.exclusive', variant: 'exclusive' })
   return badges
 }

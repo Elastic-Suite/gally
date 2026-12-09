@@ -87,11 +87,20 @@ export default function ProductPage({
     }
   }, [sku, selectedLocalizedCatalog, trackProductView])
 
+  // Each sample shop titles its strips in its own voice: i18next looks up page.upsell_<catalog>
+  // first, then page.upsell (docs/specs/feature-real-recommendations.md).
+  const catalogCode = selectedCatalog?.code
   // Real recommendations from Gally's rule-based Recommender, seeded with this product: related
-  // products first, cross-sell when a catalogue has no related rule for it (papershop has none).
+  // products first, cross-sell when no related rule covers it.
   // The seed SKU never comes back, so there is nothing to filter out.
   const { products: recommendations } = useRecommendations(
     ['related_product', 'cross-sell'],
+    sku ? [sku] : [],
+    6
+  )
+  // Upsell from the same Recommender: pricier items picked by the upsell rules, in their own strip.
+  const { products: upsells } = useRecommendations(
+    ['upsell'],
     sku ? [sku] : [],
     6
   )
@@ -304,8 +313,18 @@ export default function ProductPage({
       {recommendations.length > 0 && (
         <section className="recommendations">
           <ProductSlider
-            title={t('page.recommendations')}
+            title={t('page.recommendations', { context: catalogCode })}
             products={recommendations}
+          />
+        </section>
+      )}
+
+      {/* Upsell */}
+      {upsells.length > 0 && (
+        <section className="recommendations">
+          <ProductSlider
+            title={t('page.upsell', { context: catalogCode })}
+            products={upsells}
           />
         </section>
       )}

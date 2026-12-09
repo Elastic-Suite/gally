@@ -5,6 +5,7 @@
     "pureMaterial": "100 % {{material}}",
     "eco": "Nachhaltige Materialien",
     "ecoShort": "Öko",
+    "exclusive": "Exklusiv",
     "outOfStock": "Nicht auf Lager",
     "addToCart": "In den Warenkorb",
     "chooseOptions": "Optionen wählen",
@@ -24,6 +25,13 @@
     "addToCart": "In den Warenkorb",
     "wishlist": "Merkliste",
     "notFound": "Produkt nicht gefunden",
-    "recommendations": "Das könnte Ihnen auch gefallen"
+    "recommendations": "Das könnte Ihnen auch gefallen",
+    "recommendations_papershop": "Im selben Regal",
+    "recommendations_toolbox": "Im selben Gang",
+    "recommendations_fashion": "Im gleichen Stil",
+    "upsell": "Premium-Auswahl",
+    "upsell_papershop": "Unsere schönsten Stücke",
+    "upsell_toolbox": "Für die anspruchsvollsten Heimwerker",
+    "upsell_fashion": "Besondere Stücke"
   }
 }
