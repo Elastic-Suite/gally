@@ -36,6 +36,9 @@ const testIds = {
     similarityRule: 'similarityRule',
     enableSimilarityBoost: 'enableSimilarityBoost',
     similarityBoostRule: 'similarityBoostRule',
+    similarityBoostModel: 'similarityBoostModel',
+    boostSourceField: 'sourceField',
+    boostScaleFactor: generateTestId(TestId.INPUT_TEXT, 'scaleFactor'),
     preview: generateTestId(TestId.RECOMMENDER_PREVIEW),
     previewLocalizedCatalog: 'previewLocalizedCatalog',
     previewProductSku: generateTestId(TestId.INPUT_TEXT, 'previewProductSku'),
@@ -94,7 +97,16 @@ const texts = {
     sameAs: 'is the same as the source product',
     notSameAs: 'is different from the source product',
     higherThan: 'is higher than the source product, by at most (optional %)',
+    lowerThan: 'is lower than the source product, by at most (optional %)',
     percentage: '20',
+    lowerThanInvalidPercentage: '100',
+    lowerThanPercentageMax: 'The percentage must be lower than 100 for "lower than the source product"',
+  },
+  boost: {
+    model: 'Proportional to an attribute value',
+    sourceField: 'Special Price',
+    boostImpact: 'Medium',
+    scaleFactor: '2',
   },
   preview: {
     localizedCatalog: 'COM French Catalog',
@@ -103,6 +115,7 @@ const texts = {
     sku: 'VA11-GO-NA',
     recommendedSkus: ['VA17-SI-NA', 'VA18-GO-NA', 'VA06', 'VA05'],
     ruleOrigin: 'Similarity rule',
+    incompleteBoost: 'Complete the similarity boost configuration to preview the recommendations.',
   },
 } as const
 
@@ -144,6 +157,11 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
   const similarityRule = new RulesManager(page, testIds.form.similarityRule)
   const enableSimilarityBoostSwitch = new Switch(page, testIds.form.enableSimilarityBoost)
   const similarityBoostRule = new RulesManager(page, testIds.form.similarityBoostRule)
+  const similarityBoostModel = new Dropdown(page, testIds.form.similarityBoostModel)
+  const boostSourceField = new Dropdown(page, testIds.form.boostSourceField)
+  // The boost impact radio buttons have no test id: found by their label.
+  const boostImpact = page.getByRole('radio', { name: texts.boost.boostImpact })
+  const boostScaleFactor = page.getByTestId(testIds.form.boostScaleFactor)
   const saveButton = page.getByTestId(testIds.form.submitButton)
 
   // Define a name for the new created Entity.
@@ -206,6 +224,26 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
             await similarityRule.selectOperator(priceIndex, texts.rules.higherThan)
             await similarityRule.fillValue(priceIndex, texts.rules.percentage)
           })
+
+          await test.step('The percentage of "lower than" must be lower than 100', async () => {
+            const index = await similarityRule.addAttributeRule(texts.rules.price)
+            await similarityRule.selectOperator(index, texts.rules.lowerThan)
+            await similarityRule.fillValue(index, texts.rules.lowerThanInvalidPercentage)
+            await saveButton.click()
+            await expect(page).toHaveURL(urls.create)
+            await expect(page.getByText(texts.rules.lowerThanPercentageMax)).toBeVisible()
+            await similarityRule.removeAttributeRule(index)
+          })
+
+          await test.step('Configure the similarity boost', async () => {
+            await enableSimilarityBoostSwitch.enable()
+            const index = await similarityBoostRule.addAttributeRule(texts.rules.category)
+            await similarityBoostRule.selectOperator(index, texts.rules.sameAs)
+            await similarityBoostModel.selectValue(texts.boost.model)
+            await boostSourceField.selectValue(texts.boost.sourceField)
+            await boostImpact.check()
+            await boostScaleFactor.fill(texts.boost.scaleFactor)
+          })
         }
 
         await saveButton.click()
@@ -234,6 +272,15 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
       await similarityRule.expectAttributeRuleToBe(1, texts.rules.price, texts.rules.higherThan, texts.rules.percentage)
     })
 
+    await test.step('The similarity boost is saved', async () => {
+      await enableSimilarityBoostSwitch.expectToBeChecked()
+      await similarityBoostRule.expectAttributeRuleToBe(0, texts.rules.category, texts.rules.sameAs, null)
+      await similarityBoostModel.expectToHaveValue(texts.boost.model)
+      await boostSourceField.expectToHaveValue(texts.boost.sourceField)
+      await expect(boostImpact).toBeChecked()
+      await expect(boostScaleFactor).toHaveValue(texts.boost.scaleFactor)
+    })
+
     await test.step('Preview the recommendations of a source product', async () => {
       const preview = page.getByTestId(testIds.form.preview)
       await new Dropdown(page, testIds.form.previewLocalizedCatalog, false, preview).selectValue(texts.preview.localizedCatalog)
@@ -250,6 +297,14 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
       for (const sku of texts.preview.recommendedSkus) {
         await expect(rows.filter({ hasText: sku })).toContainText(texts.preview.ruleOrigin)
       }
+    })
+
+    await test.step('The preview waits for a complete similarity boost configuration', async () => {
+      const preview = page.getByTestId(testIds.form.preview)
+      await boostScaleFactor.fill('')
+      await expect(preview).toContainText(texts.preview.incompleteBoost)
+      await boostScaleFactor.fill(texts.boost.scaleFactor)
+      await expect(preview).not.toContainText(texts.preview.incompleteBoost)
     })
 
     await localizedCatalogs.expectToHaveValue(texts.createValues[0].localizedCatalogs)
