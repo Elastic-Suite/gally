@@ -113,7 +113,7 @@ const texts = {
     unknownSku: 'UNKNOWN-SKU',
     sourceNotFound: 'The source product does not exist in this localized catalog.',
     sku: 'VA11-GO-NA',
-    recommendedSkus: ['VA17-SI-NA', 'VA18-GO-NA', 'VA06', 'VA05'],
+    recommendedSkus: ['VA17-SI-NA', 'VA18-GO-NA'],
     ruleOrigin: 'Similarity rule',
     incompleteBoost: 'Complete the similarity boost configuration to preview the recommendations.',
   },
@@ -289,7 +289,7 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
       await preview.getByTestId(testIds.form.previewSubmit).click()
       await expect(preview).toContainText(texts.preview.sourceNotFound)
 
-      // Same direct category (cat_3 or cat_5) and a price between 58 and 69.60 (+20%).
+      // Same direct category (cat_5, Jewelry: not its parent cat_3) and a price between 58 and 69.60 (+20%).
       await preview.getByTestId(testIds.form.previewProductSku).fill(texts.preview.sku)
       await preview.getByTestId(testIds.form.previewSubmit).click()
       const rows = preview.locator('tbody tr')
