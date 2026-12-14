@@ -56,7 +56,7 @@ Ces valeurs sont des points de départ, à calibrer sur un vrai catalogue. Elles
 | `min_doc_count` | un seul réglage global, 5 par défaut | un par triplet : 2 / 3 / 5 |
 | `maxAge` | désactivé par défaut (tout l'historique) ; 100 jours si `limited_events_lookup` est activé | 90 jours, toujours actif |
 
-**À revoir en fin de développement** : repasser sur ces valeurs (voir la section 11).
+**Décision (2026-12-14)** : ces valeurs sont conservées. Elles seront calibrées sur un catalogue réel, chez un premier client, par la configuration (voir la section 11).
 
 ### 4.2 Calcul (logique reprise d'ElasticSuite, `CoOccurrence.php`)
 
@@ -306,7 +306,7 @@ Validé le 2026-10-29 par un vrai transform sur des index jetables (OpenSearch 2
 ## 11. Points restant à préciser (non bloquants)
 
 - Où vit la liste d'exclusion des catégories (globale, par localized catalog ou par recommender).
-- **TODO fin de développement** : repasser sur les valeurs de co-occurrence (`size`, `min_doc_count`, `maxAge`, boosts) et comparer aux valeurs d'ElasticSuite (section 4.1).
+- **Fait : valeurs de co-occurrence (décision du 2026-12-14)** : les valeurs de départ sont conservées (`size`, `min_doc_count`, `maxAge`, boosts ; écarts avec ElasticSuite et justification en section 4.1). Elles ne peuvent être calibrées que sur un catalogue réel, avec de vraies sessions : la calibration se fera chez un premier client, en ajustant la configuration par localized catalog, sans développement.
 - **TODO cache des règles et groupes de prix (problème préexistant, hors recommender)** : la clé de cache du rule engine (`RuleEngineManager::getRuleCacheKey`, `rule_engine_rule_<localized catalog>_<md5 de la règle>`) ne tient pas compte du groupe de prix (groupe client). Pourtant, le filtre prix généré embarque le `group_id` du `SearchContext` au moment de la traduction (`PriceTypeDefaultFilterInputType`). Une règle portant sur le prix, mise en cache pour le groupe 0, est donc resservie telle quelle au groupe 1. Cela touche les boosts, les catégories virtuelles et le recommender. Pour le recommender, les bornes résolues dépendent déjà du prix de la source dans le bon groupe, mais le `group_id` du filtre reste celui du premier appel. Piste : ajouter le groupe de prix à la clé quand la règle contient un nœud prix (ou toujours). À traiter dans un ticket séparé.
 - **Fait : tests E2E de l'écran des recommenders** (`front/e2e/.../recommenders/autoRecommender.spec.ts`, complété le 2026-12-11). Le test couvre :
   - les colonnes de la grille ;
