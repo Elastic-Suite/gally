@@ -15,5 +15,7 @@
   "emptyBody": "Try another topic, or clear the type filter to see everything.",
   "notFoundTitle": "Article not found",
   "notFoundBody": "This article may have been unpublished or reindexed under a different id.",
-  "backToList": "Back to the blog"
+  "backToList": "Back to the blog",
+  "inThisArticle": "In this article",
+  "relatedProducts": "Goes well with this article"
 }

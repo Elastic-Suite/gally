@@ -20,6 +20,9 @@
     "checkout": "Zur Kasse"
   },
   "recommendations": "Passt zu Ihrem Warenkorb",
+  "recommendations_papershop": "Noch mit in die Tasche",
+  "recommendations_toolbox": "Nicht vergessen",
+  "recommendations_fashion": "Machen Sie das Outfit komplett",
   "checkout": {
     "steps": {
       "cart": "Warenkorb",

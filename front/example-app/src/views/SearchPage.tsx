@@ -110,8 +110,8 @@ export default function SearchPage({
   const isServerFetchedView = page === 1 && !sortField && filters.length === 0
 
   // With no query (an ACP attribute hand-off, or a bare /search), browse the root category
-  // instead. useSearch would otherwise send a '*' search, which the API answers with zero
-  // results. Same pattern as Homepage.tsx, see docs/sdk-reference.md.
+  // instead: with neither a query nor a category, useSearch sends nothing and shows no products.
+  // Same pattern as Homepage.tsx, see docs/sdk-reference.md.
   const { categories } = useCatalog()
   const rootCategory = categories.length > 0 ? categories[0] : null
 

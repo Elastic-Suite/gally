@@ -59,9 +59,9 @@ Measured on 2026-10-02 (`product_catalog`, default order, first 3 SKUs of each r
 
 | Shop      | Row 1 (root)                           | `categories[1]`                   | `categories[2]`                                   |
 | --------- | -------------------------------------- | --------------------------------- | ------------------------------------------------- |
-| fashion   | FIO-FRO-RS-003, -002, -001             | Femme: same 3                     | Homme: FIO-HOM-SH-007, -006, -005                 |
+| fashion   | FSH-FRO-RS-003, -002, -001             | Femme: same 3                     | Homme: FSH-HOM-SH-007, -006, -005                 |
 | toolbox   | TBX-ELP-PO-004, -003, -002             | Outillage électroportatif: same 3 | Batteries & Chargeurs: TBX-BAT-CH-009, -008, -007 |
-| papershop | LLV-PAP-CRA-001, LLV-PAP-BIL-008, -007 | Papeterie: same 3                 | Livres: LLV-LIV-VOY-005, -004, -003               |
+| papershop | PAP-PAP-CRA-001, PAP-PAP-BIL-008, -007 | Écriture & papier: same 3         | Livres: PAP-LIV-VOY-005, -004, -003               |
 
 `fashion_en` gives the same ids and SKUs. "The last category" was rejected: on papershop it is
 "Sélection éco-responsable", which shares two of row 1's three products.

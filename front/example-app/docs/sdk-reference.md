@@ -12,8 +12,8 @@ These facts were found the hard way. Never "simplify" them away.
 -   **⚠️ Gotcha:** the tree's `count` counts only products **assigned** to the category (one terms aggregation on `category.id`). A virtual category picks its products by a rule at search time, so its `count` is always 0. Never show it as the size of a virtual category's listing: the hero uses the listing's own total, and the nav flyout and subcategory chips show no count (`CategoryPage.tsx`, `CategoryNav.tsx`). The category facet is not affected. See `bugfix-virtual-category-count.md` (removed; see `git show 2745ce7c:front/example-app/specs/bugfix-virtual-category-count.md`).
 -   **Tracking:** `createTrackingEvent` mutation via `TrackingEventManager`
 -   **RequestType enum:** `product_catalog` (requires `currentCategoryId`), `product_search` (works without category), `product_autocomplete`
--   **⚠️ Gotcha:** `product_catalog` requests **fail** if `currentCategoryId` is not provided. When browsing without a category, use `product_search` with an empty search string instead.
--   **⚠️ Gotcha:** Don't fake a `product_search` wildcard (`'*'`) just to get "some products" with no real query — `requestType` is purely a client-side declaration (the backend just validates it), so prefer a genuine `product_catalog` browse of the root/default category instead. It returns catalog/merchandising order, not relevance-scored noise against `'*'`. Only fall back to the wildcard when no category tree is available at all (e.g. transiently before `CatalogContext` finishes its first fetch). See `Homepage.tsx`'s product rows for the pattern, and `useSearch.ts`'s `doSearch` for the fallback.
+-   **⚠️ Gotcha:** `product_catalog` requests **fail** if `currentCategoryId` is not provided. Through the SDK, an empty search string does not help: `SearchManager.search()` sends `product_catalog` whenever the query is empty, so it fails the same way. (The raw API accepts `product_search` with `search: ""`; the SDK never sends it.)
+-   **⚠️ Gotcha:** Never search `'*'` to get "all products". It is searched as a word and returns **0**, with or without filters (measured on `papershop_fr`, 2026-12-08). To list products with no real query, browse the root category (`product_catalog` with `currentCategoryId`), and add `filters` to narrow it, e.g. `[{ sku: { in: skus } }]`. See `Homepage.tsx`, `SearchPage.tsx` (no query browses the root) and `useProductsBySkus.ts`. With neither a query nor a category, `useSearch` sends nothing and returns an empty list.
 
 ### The catalogs the demo data defines
 
@@ -21,12 +21,12 @@ The sample data has four fixture sets, in `api/packages/gally-sample-data/src/Da
 set defines its own catalogs. The `[locale]` URL segment is the **localized** code, which is what
 every SDK call wants. A parent catalog code is never a valid segment.
 
-| Fixture set    | Catalog                            | Localized catalogs                                     | Locales             | Currency          |
-| -------------- | ---------------------------------- | ------------------------------------------------------ | ------------------- | ----------------- |
-| `00_toolbox`   | `toolbox` - Toolbox Bricolage      | `toolbox_fr`, `toolbox_en`, `toolbox_de`               | fr_FR, en_US, de_DE | EUR               |
-| `01_fashion`   | `fashion` - Fiora Fashion          | `fashion_fr`, `fashion_en`, `fashion_de`               | fr_FR, en_US, de_DE | EUR               |
-| `02_papershop` | `papershop` - Le livre & le lièvre | `papershop_fr`, `papershop_en`, `papershop_de`         | fr_FR, en_US, de_DE | EUR               |
-| `default`      | `com`, `fr`, `uk`                  | `com_fr`, `com_en`, `fr_fr`, `fr_en`, `en_fr`, `en_en` | fr_FR, en_US        | EUR, GBP for `uk` |
+| Fixture set    | Catalog                  | Localized catalogs                                     | Locales             | Currency          |
+| -------------- | ------------------------ | ------------------------------------------------------ | ------------------- | ----------------- |
+| `00_toolbox`   | `toolbox` - Hardware     | `toolbox_fr`, `toolbox_en`, `toolbox_de`               | fr_FR, en_US, de_DE | EUR               |
+| `01_fashion`   | `fashion` - Fashion      | `fashion_fr`, `fashion_en`, `fashion_de`               | fr_FR, en_US, de_DE | EUR               |
+| `02_papershop` | `papershop` - Stationery | `papershop_fr`, `papershop_en`, `papershop_de`         | fr_FR, en_US, de_DE | EUR               |
+| `default`      | `com`, `fr`, `uk`        | `com_fr`, `com_en`, `fr_fr`, `fr_en`, `en_fr`, `en_en` | fr_FR, en_US        | EUR, GBP for `uk` |
 
 An instance only has the sets that were loaded into it. On 2026-11-13 the local instance had only
 `papershop_fr`, `papershop_en` and `papershop_de`, and `/example` redirected to `papershop_fr`.

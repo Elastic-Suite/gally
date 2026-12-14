@@ -8,6 +8,9 @@ import { useCmsSearch, formatCmsDate, CmsPage } from '../hooks/useCms'
 import { BlogPostSkeleton } from '../components/skeletons'
 import { useTracking } from '../hooks/useTracking'
 import Icon from '../components/Icon'
+import ProductSlider from '../components/ProductSlider'
+import { useRecommendations } from '../hooks/useRecommendations'
+import { useProductsBySkus } from '../hooks/useProductsBySkus'
 
 // `initialPost` is the CmsPage the Server Component already fetched for this id.
 export default function BlogPostPage({
@@ -34,6 +37,20 @@ export default function BlogPostPage({
   })
 
   const post = pages[0]
+
+  // The products the article talks about, in its order, shown first; then their cross-sell.
+  const { products: cited } = useProductsBySkus(post?.relatedSkus ?? [])
+
+  // Cross-sell of the products the article talks about, from the merchant's rules. Cross-sell
+  // only: related and upsell fit no article with today's rules
+  // (docs/specs/feature-blog-cross-sell.md). Called before the early returns below.
+  const { products: crossSells } = useRecommendations(
+    ['cross-sell'],
+    post?.relatedSkus ?? [],
+    6,
+    // The article's order, not sorted: its first SKU decides which rule answers.
+    { keepOrder: true }
+  )
 
   const trackedRef = useRef('')
   useEffect(() => {
@@ -112,6 +129,21 @@ export default function BlogPostPage({
               </span>
             ))}
           </div>
+        )}
+
+        {cited.length > 0 && (
+          <section className="recommendations">
+            <ProductSlider title={t('blog:inThisArticle')} products={cited} />
+          </section>
+        )}
+
+        {crossSells.length > 0 && (
+          <section className="recommendations">
+            <ProductSlider
+              title={t('blog:relatedProducts')}
+              products={crossSells}
+            />
+          </section>
         )}
 
         <Link href="/blog" className="btn btn-outline btn-sm blog-post-back">

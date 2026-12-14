@@ -8,7 +8,7 @@ import { useAddedFlash } from '../hooks/useAddedFlash'
 import { getProductFields, getProductBadges } from '../sdk/productFields'
 import type { SearchDocument } from '../sdk/fields'
 import QuickAdd from './QuickAdd'
-import EcoMark from './EcoMark'
+import CornerLabel from './CornerLabel'
 import ProductImage from './ProductImage'
 
 interface Props {
@@ -55,9 +55,11 @@ export default function ProductCard({ product }: Props) {
             ))}
           </div>
         )}
-        {/* Opposite corner, outside the single-badge slot above, so an eco product that is also on
-            sale shows both. See docs/specs/feature-eco-badge.md. */}
-        {fields.isEco && <EcoMark />}
+        {/* Opposite corner, outside the single-badge slot above, so an eco or leather product
+            that is also on sale shows both. See docs/specs/feature-eco-badge.md and
+            docs/specs/feature-leather-label.md. */}
+        {fields.isEco && <CornerLabel kind="eco" />}
+        {fields.isLeather && <CornerLabel kind="leather" />}
         <Link
           href={`/product/${encodeURIComponent(sku)}`}
           className="product-card-image-link"

@@ -160,11 +160,14 @@ no catalog, and sortable fields are loaded per entity only
 the only scoped sort setting is `gally.search_settings.sort.default_desc_sort_field`. The demo loads
 three unrelated shops into one instance, so each would list the others' sortable fields ("Pipe
 diameter" on the paper shop). `useSortOptions.ts` drops any field carrying another shop's prefix
-(`SHOP_FIELD_PREFIXES`: toolbox `tbx_`, fashion `fio_`, paper shop `llv_`); unprefixed fields are
-shared and kept. A new demo shop needs its prefix added there.
+(`SHOP_FIELD_PREFIXES`: toolbox `tbx_`, fashion `fsh_`, paper shop `pap_`); unprefixed fields are
+shared and kept, except the Venia catalogs' own fields: Venia (`com`, `fr`, `uk`) has no prefix,
+so its sortable fields are named in `VENIA_SORT_FIELDS` (`accessory_brand`,
+`date_of_manufacture`) and hidden outside those catalogs. A new demo shop needs its prefix added
+there, and a new unprefixed Venia sortable field needs adding to `VENIA_SORT_FIELDS`.
 
 -   Real fix, if wanted: a per-catalog sortable setting in the API, or hiding fields that have no
-    value in the catalog. Then delete `SHOP_FIELD_PREFIXES`.
+    value in the catalog. Then delete `SHOP_FIELD_PREFIXES` and `VENIA_SORT_FIELDS`.
 -   A real install usually shares one product model across its catalogs, so this mostly matters for
     the demo.
 
@@ -241,7 +244,7 @@ a second, unrelated bug found in the same component: the hover submenu was invis
 The category tree's `count` is always 0 for a virtual category: it is one aggregation on `category.id`
 (`api/packages/gally-standard/src/Category/Service/CategoryTreeBuilder.php:172-193`), which only sees
 products assigned to the category, while a virtual category picks its products by rule. Measured:
-`cat_llv_54` 0 instead of 104, `cat_tbx_85` 0 instead of 45.
+`cat_pap_54` 0 instead of 104, `cat_tbx_85` 0 instead of 45.
 
 The storefront works around it:
 

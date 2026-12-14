@@ -34,11 +34,22 @@ const API_FIXED_LABEL_CODES = [
 // price, created_at...) are shared and kept. A demo shortcut, recorded in missing-features.md.
 const SHOP_FIELD_PREFIXES: Record<string, string> = {
   toolbox: 'tbx_',
-  fashion: 'fio_',
-  papershop: 'llv_',
+  fashion: 'fsh_',
+  papershop: 'pap_',
 }
 
+// The Venia catalogs carry no prefix, so their own sortable fields are named here and hidden in
+// the thematic shops, by the same demo shortcut. A new unprefixed Venia sortable field must be
+// added, or it shows in every shop. `manufacture_location` is not listed: as a `location` field
+// it is dropped everywhere.
+const VENIA_CATALOGS = ['com', 'fr', 'uk']
+const VENIA_SORT_FIELDS = ['accessory_brand', 'date_of_manufacture']
+
 function belongsToOtherShop(code: string, catalog: string | undefined) {
+  // A select field sorts on its label, so its sort code is `accessory_brand__label`.
+  if (VENIA_SORT_FIELDS.includes(code.split('__')[0])) {
+    return !VENIA_CATALOGS.includes(catalog ?? '')
+  }
   return Object.entries(SHOP_FIELD_PREFIXES).some(
     ([shop, prefix]) => shop !== catalog && code.startsWith(prefix)
   )
@@ -50,7 +61,7 @@ function belongsToOtherShop(code: string, catalog: string | undefined) {
 // Dropped here rather than in the view:
 // - `location`: distance sort needs a reference point the app does not have.
 // - on search, `category__position`, which means nothing without a category.
-// - fields of another demo shop, see SHOP_FIELD_PREFIXES.
+// - fields of another demo shop, see SHOP_FIELD_PREFIXES and VENIA_SORT_FIELDS.
 //
 // On failure the list is empty and the select keeps only its placeholder.
 export function useSortOptions(context: SortContext): SortOption[] {

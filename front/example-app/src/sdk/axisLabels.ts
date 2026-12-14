@@ -47,7 +47,7 @@ export async function fetchAxisLabels(
   }
 }
 
-// Turns `fio_clothing_size` into `Fio_clothing_size`. Matches the API's own fallback for a code
+// Turns `fsh_clothing_size` into `Fio_clothing_size`. Matches the API's own fallback for a code
 // it does not know, so a failed fetch and an unlabelled field look identical rather than leaking
 // which of the two happened.
 export function humanizeAxisCode(code: string): string {

@@ -23,7 +23,7 @@ source fields in the database. A field of a catalog that is not loaded does not 
 rejects an unknown field at validation, before any resolver runs, so the whole query fails:
 
 ```
-Cannot query field "llv_is_eco" on type "Product".
+Cannot query field "pap_is_eco" on type "Product".
 ```
 
 One paper-shop field therefore blanked every catalog, Venia included. This became reachable
@@ -44,7 +44,7 @@ own data declares. You can only browse a loaded catalog, so the mismatch cannot 
 In `src/sdk/fields.ts`:
 
 -   `CATALOG_AXIS_CODES` holds the variant axes per catalog code.
--   `CATALOG_EXTRA_FIELDS` holds the other fields one catalog owns, such as `llv_is_eco`.
+-   `CATALOG_EXTRA_FIELDS` holds the other fields one catalog owns, such as `pap_is_eco`.
 -   `productFields(catalogCode)`, `productDetailFields(catalogCode)` and `axisCodes(catalogCode)`
     replace the old constants.
 

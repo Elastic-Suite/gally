@@ -73,7 +73,7 @@ block becomes a small banner holding the subcategories and three product photos.
 
 ## Verification
 
--   Captured Livres, Papeterie, Livres at 390px and a chip click against variant E of
+-   Captured Livres, Écriture & papier, Livres at 390px and a chip click against variant E of
     `mockups/category-title-band`: the layout matches it, apart from the chips being `.filter-chip`.
 -   The chip click opened Romans & littérature, which showed its own chips and photos.
 -   The skeleton banner ends within about 3px of the real one, with the breadcrumb above it.

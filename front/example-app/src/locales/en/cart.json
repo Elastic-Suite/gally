@@ -20,6 +20,9 @@
     "checkout": "Checkout"
   },
   "recommendations": "Goes well with your cart",
+  "recommendations_papershop": "To slip into your bag",
+  "recommendations_toolbox": "Don't forget",
+  "recommendations_fashion": "Complete the look",
   "checkout": {
     "steps": {
       "cart": "Cart",
