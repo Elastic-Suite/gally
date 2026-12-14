@@ -20,6 +20,9 @@
     "checkout": "Passer la commande"
   },
   "recommendations": "Complète bien votre panier",
+  "recommendations_papershop": "À glisser dans votre sac",
+  "recommendations_toolbox": "N'oubliez pas",
+  "recommendations_fashion": "Pour compléter la tenue",
   "checkout": {
     "steps": {
       "cart": "Panier",

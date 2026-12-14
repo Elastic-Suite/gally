@@ -171,10 +171,11 @@ export async function fetchVectorSearchProducts(
 // English keys only, for the reason above: the other localized catalogs get no suggestions rather
 // than suggestions the model cannot answer, which would contradict the warning below them.
 //
-// Each list ENDS WITH ITS CONTROL — `cardigan`, `drill`, `dress`, `fountain pen` — a literal
-// product noun keyword search answers perfectly well. The rule is per catalogue now, and the
-// reason has not changed: without it each list is rigged queries and an audience is right to
-// distrust the page.
+// Each list ENDS WITH ITS CONTROL - `cardigan`, `Bohrmaschine` - a literal product noun
+// keyword search answers perfectly well. The rule is per catalogue now, and the reason has not
+// changed: without it each list is rigged queries and an audience is right to distrust the page.
+// The papershop, fashion and toolbox (fr, en) lists are the exceptions, on request: see
+// VECTOR_LISTS_WITHOUT_CONTROL.
 export const VECTOR_DEMO_QUERIES: Record<string, string[]> = {
   // The French and German lists were picked by running each candidate against the live index and
   // keeping those whose top vector hits are relevant, preferring ones the keyword side misses
@@ -188,20 +189,15 @@ export const VECTOR_DEMO_QUERIES: Record<string, string[]> = {
     'gift for my wife',
     'cardigan',
   ],
-  // Intent a hardware catalogue never words the way a customer does: nobody writes "protect my
-  // eyes" on a pair of goggles.
+  // The toolbox, fashion and papershop lists, French and English, are the phrases of step 2.3 of
+  // each demo guide (api/packages/gally-sample-data/guides/{en,fr}/demo-<shop>.md), so the shop
+  // offers what the presenter types. Keep them in step with the guides. Measured 2026-12-11.
   toolbox_en: [
-    'protect my eyes while drilling',
-    'something to cut metal pipes',
-    'fix a shelf to a brick wall',
-    'drill',
+    'replace a light switch',
+    'protect my hearing',
+    'get rid of rust',
   ],
-  toolbox_fr: [
-    'lunettes de protection',
-    'couper un tuyau en métal',
-    'souder',
-    'perceuse',
-  ],
+  toolbox_fr: ['outillage jardin', 'matériel électricien', 'anti-bruit'],
   toolbox_de: [
     'Akkuschrauber',
     'Wand streichen',
@@ -209,35 +205,31 @@ export const VECTOR_DEMO_QUERIES: Record<string, string[]> = {
     'Bohrmaschine',
   ],
   fashion_en: [
-    'something to wear to the beach',
     'wedding guest outfit',
-    'gift for my wife',
-    'dress',
+    'hiking in the mountains',
+    'keep warm in winter',
   ],
-  fashion_fr: [
-    'tenue de soirée',
-    "pull chaud pour l'hiver",
-    'cadeau pour ma femme',
-    'robe',
-  ],
+  fashion_fr: ['lunettes soleil femme', 'tenue yoga', 'sandales plage'],
   fashion_de: [
     'etwas für den Strand',
     'warmer Pullover für den Winter',
     'Abendkleid',
-    'Kleid',
   ],
-  // The first one is the best argument on this shop: it pulls the whole furniture range out of a
-  // catalogue that also sells pencils, on intent alone.
   papershop_en: [
-    'furnish a home office',
-    'a present for a child',
-    'fountain pen',
+    'set up my home office',
+    'organise my schedule',
+    'spooky stories',
   ],
+  // Only queries where keyword search finds 0 and the vector top hits are relevant: desks, agendas,
+  // then Poe and Sherlock Holmes (the shop never says "planning" or "détective").
+  // No control here, on purpose: the French model is weak, and every other candidate tried
+  // either returned keyword hits or put unrelated books in the top 5. Measured 2026-12-08, see
+  // docs/specs/feature-vector-demo-queries-per-catalog.md. Listed in VECTOR_LISTS_WITHOUT_CONTROL
+  // below, so the homepage shows all three as examples.
   papershop_fr: [
-    'siège de bureau',
-    'carnet de notes',
-    'aménager un bureau à la maison',
-    'stylo plume',
+    'aménager mon bureau',
+    'organiser son planning',
+    'histoire de détective',
   ],
   // "Füllfederhalter" is the showcase: no product uses the word, so keyword search finds nothing,
   // and vector search returns every "Füllhalter".
@@ -249,4 +241,27 @@ export function getVectorDemoQueries(
   localizedCatalog: string | undefined
 ): string[] {
   return (localizedCatalog && VECTOR_DEMO_QUERIES[localizedCatalog]) || []
+}
+
+/** The lists above whose last entry is not a control: every entry is an example. */
+const VECTOR_LISTS_WITHOUT_CONTROL = new Set([
+  'papershop_fr',
+  'papershop_en',
+  'fashion_fr',
+  'fashion_en',
+  'fashion_de',
+  'toolbox_fr',
+  'toolbox_en',
+])
+
+/** The example requests of this catalogue, without its control, at most 3. */
+export function getVectorExampleQueries(
+  localizedCatalog: string | undefined
+): string[] {
+  const queries = getVectorDemoQueries(localizedCatalog)
+  const examples =
+    localizedCatalog && VECTOR_LISTS_WITHOUT_CONTROL.has(localizedCatalog)
+      ? queries
+      : queries.slice(0, -1)
+  return examples.slice(0, 3)
 }

@@ -38,7 +38,7 @@ export type TermSuggestion = ReturnType<Response['getTermSuggestions']>[number]
 // That is a correctness rule, not tidiness. Gally builds the GraphQL `Product` type from the
 // source fields in the database, so a field belonging to a catalogue that was not loaded is not
 // merely null — it does not exist, and GraphQL rejects the whole query at validation with
-// `Cannot query field "llv_is_eco" on type "Product"`. Since you can only browse a catalogue
+// `Cannot query field "pap_is_eco" on type "Product"`. Since you can only browse a catalogue
 // that is loaded, keying the selection by catalogue makes that mismatch impossible instead of
 // something to remember. See GALLY_SAMPLE_DATA_CATALOGS in the sample data package.
 //
@@ -51,30 +51,33 @@ export const CATALOG_AXIS_CODES: Record<string, string[]> = {
   fr: ['color', 'size'],
   // No indexed products, so nothing to vary on.
   uk: [],
-  // Toolbox Bricolage has no configurable products at all.
+  // The hardware catalog has no configurable products at all.
   toolbox: [],
-  // Fiora Fashion. One colour axis, and a size axis per garment family — a shoe and a bra do
+  // Fashion. One colour axis, and a size axis per garment family - a shoe and a bra do
   // not share a size scale, so the catalogue models them as different attributes.
   fashion: [
-    'fio_color',
-    'fio_clothing_size',
-    'fio_bottom_size',
-    'fio_men_size',
-    'fio_outerwear_size',
-    'fio_shoe_size',
-    'fio_lingerie_size',
-    'fio_sport_size',
+    'fsh_color',
+    'fsh_clothing_size',
+    'fsh_bottom_size',
+    'fsh_men_size',
+    'fsh_outerwear_size',
+    'fsh_shoe_size',
+    'fsh_lingerie_size',
+    'fsh_sport_size',
   ],
-  // Le livre & le lièvre
-  papershop: ['llv_color', 'llv_format', 'llv_material'],
+  // Stationery
+  papershop: ['pap_color', 'pap_format', 'pap_material'],
 }
 
 // Non-axis fields a single catalogue owns. Both drive a badge and neither varies a variant, so
 // they are not in CATALOG_AXIS_CODES: `fashion_material` feeds the material pill on Venia and
-// `llv_is_eco` the sustainability mark on the paper shop (docs/specs/feature-eco-badge.md).
+// `pap_is_eco` the sustainability mark on the paper shop (docs/specs/feature-eco-badge.md),
+// `pap_is_exclusive` its "Exclusivité" pill (docs/specs/feature-exclusive-badge.md), and
+// `fsh_is_leather` the leather label on the fashion shop (docs/specs/feature-leather-label.md).
 export const CATALOG_EXTRA_FIELDS: Record<string, string[]> = {
   com: ['fashion_material { label value }'],
-  papershop: ['llv_is_eco'],
+  fashion: ['fsh_is_leather'],
+  papershop: ['pap_is_eco', 'pap_is_exclusive'],
 }
 
 /** Variant axes for one catalogue, empty for a catalogue that has none or is unknown. */
@@ -165,4 +168,7 @@ export const CMS_FIELDS = [
   'reading_time',
   'is_featured',
   'tags',
+  // The products the article talks about, sent to the recommender as cross-sell under the article
+  // (docs/specs/feature-blog-cross-sell.md).
+  'related_skus',
 ]

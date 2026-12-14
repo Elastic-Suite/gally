@@ -15,8 +15,9 @@
     `common.json` `sort.fields.*`. Logged in `missing-features.md` as a workaround.
 -   **Hidden in the storefront**: sortable fields are global, so each shop would list the other
     shops' sortable fields (the paper shop would show "Pipe diameter (mm)"). `useSortOptions` drops
-    fields carrying another demo shop's prefix (`SHOP_FIELD_PREFIXES`). Logged in
-    `missing-features.md`.
+    fields carrying another demo shop's prefix (`SHOP_FIELD_PREFIXES`). The Venia catalogs
+    (`com`, `fr`, `uk`) have no prefix, so their own sortable fields are listed by code in
+    `VENIA_SORT_FIELDS` and hidden in the thematic shops. Logged in `missing-features.md`.
 
 ## Page/Component: src/components/SortSelect.tsx, src/components/Icon.tsx, src/hooks/useSortOptions.ts, src/hooks/useSearch.ts, src/sdk/server.ts, src/views/CategoryPage.tsx, src/views/SearchPage.tsx, src/locales/{en,fr,de}/{common,category,search}.json, src/styles.css (`.products-sort`)
 
@@ -40,8 +41,8 @@ The API already had everything:
 
 -   [x] Both listings build their sort select from `productSortingOptions`, labels in the
         catalog's language (French labels on a `*_fr` catalog where the back-office has them).
--   [x] A shop does not list another demo shop's fields: no `tbx_*` or `fio_*` option on the paper
-        shop, no `llv_*` on the toolbox.
+-   [x] A shop does not list another demo shop's fields: no `tbx_*` or `fsh_*` option on the paper
+        shop, no `pap_*` on the toolbox.
 -   [ ] Options of type `location` are not shown: distance sort needs a reference point the app
         does not have.
 -   [x] The default sort is not listed twice: there is no "Default" entry. On a category page the
@@ -86,11 +87,28 @@ The API already had everything:
 -   `isServerFetchedView` in both views: page 1, no sort chosen, no filter. Showing the default
     as a preselected option must keep `sortField` empty until the visitor picks, so the
     server-rendered first page is still reused.
--   `SHOP_FIELD_PREFIXES` only hides fields of _another_ demo shop. Unprefixed fields are shared
-    and must stay listed in every shop.
+-   `SHOP_FIELD_PREFIXES` and `VENIA_SORT_FIELDS` only hide fields of _another_ demo shop.
+    Every other unprefixed field (name, price, stock, created at...) is shared and must stay
+    listed in every shop. The Venia catalogs keep their own `VENIA_SORT_FIELDS`.
 -   The label override in `useSortOptions` stays limited to the four codes the API hardcodes.
     Every other label belongs to the merchant and is already localized by the API.
 -   `fetchSearchProducts` in `src/sdk/server.ts` sends `_score` / `desc`, and the search page's
     first render must send exactly that, or the seeded page is refetched behind a skeleton.
 -   `fetchCategoryProducts` sends no sort, so the category's configured default applies on the
     server-rendered page as well.
+
+## Follow-up 2026-12-10: Venia fields hidden in the thematic shops
+
+-   [x] Hardware, Fashion and Stationery no longer list "Accessory brand" and "Date of
+        manufacture": they are Venia fields (`default/` in the sample data), unprefixed, so the
+        prefix rule kept them. `VENIA_SORT_FIELDS` in `useSortOptions.ts` names them and hides them
+        outside `com`, `fr` and `uk`. `manufacture_location` is already hidden everywhere as a
+        `location` field.
+-   [x] Venia (`com_fr`, `com_en`) still lists both fields, with the labels the sample data now
+        gives them ("Date de fabrication", "Date of manufacture"; "Marque" / "Brand").
+-   [x] A new unprefixed Venia sortable field must be added to `VENIA_SORT_FIELDS`, or it shows
+        in every shop.
+-   [x] A select field sorts on its label, so the API sends `accessory_brand__label`, not the
+        field code. The check compares the part before `__`. Verified in a browser on
+        `toolbox_fr`, `fashion_en`, `papershop_fr` (neither field listed) and `com_fr`, `com_en`
+        (both listed).

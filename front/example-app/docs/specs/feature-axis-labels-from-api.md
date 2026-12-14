@@ -9,7 +9,7 @@
 Axis headings on a configurable product were i18n keys: `t('product:page.axis.<code>')` with the
 raw code as fallback. `src/locales/{en,fr,de}/product.json` carried four codes — `fashion_color`,
 `fashion_size`, `color`, `size` — so Venia and Luma read correctly and every newer catalogue did
-not. Fiora Fashion showed `fio_clothing_size`, Le livre & le lièvre showed `llv_format`. Adding a
+not. Fashion showed `fsh_clothing_size`, Stationery showed `pap_format`. Adding a
 catalogue meant hand-writing three translations per axis, and the app never learned what the
 catalogue itself already knew.
 
@@ -29,10 +29,10 @@ already resolves the catalogue, so the heading is in the first byte of HTML.
 Checked against the running stack with `curl`, i.e. with no JavaScript, so a tick here also means
 the string is in the server-rendered HTML.
 
--   [x] `FIO-FRO-RS-003` on `fashion_{en,fr,de}` → `fio_color` reads Colour / Couleur / Farbe and
-        `fio_clothing_size` reads Clothing size / Taille vêtement / Kleidergröße. Both were raw codes
+-   [x] `FSH-FRO-RS-003` on `fashion_{en,fr,de}` → `fsh_color` reads Colour / Couleur / Farbe and
+        `fsh_clothing_size` reads Clothing size / Taille vêtement / Kleidergröße. Both were raw codes
         before this change.
--   [x] `LLV-PAP-CRA-001` on `papershop_{en,fr,de}` → `llv_color` reads Colour / Couleur / Farbe.
+-   [x] `PAP-PAP-CRA-001` on `papershop_{en,fr,de}` → `pap_color` reads Colour / Couleur / Farbe.
 -   [x] `VA01` on `com_{en,fr}` → Color / Size and Couleur / Taille, unchanged from the hardcoded keys.
 -   [x] The heading is in the SSR HTML and does not change on hydration — the curl above carries it,
         and the dev server logs no hydration warning for those routes.

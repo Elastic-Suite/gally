@@ -7,12 +7,12 @@
 `src/sdk/fields.ts`, `src/sdk/productFields.ts`, `src/components/EcoMark.tsx` (new),
 `src/components/ProductCard.tsx`, `src/views/ProductPage.tsx`, `src/styles.css`,
 `src/locales/{en,fr,de}/product.json`.
-Data side, in the `gally-sample-data` repo: `02_papershop`, source field `llv_is_eco`.
+Data side, in the `gally-sample-data` repo: `02_papershop`, source field `pap_is_eco`.
 
 ## Why
 
-`02_papershop` has a virtual category, `Sélection éco-responsable` (`cat_llv_54`), whose rule is
-`llv_is_eco = true`. It holds 104 of the 250 products and is the repo's only virtual category that
+`02_papershop` has a virtual category, `Sélection éco-responsable` (`cat_pap_54`), whose rule is
+`pap_is_eco = true`. It holds 104 of the 250 products and is the repo's only virtual category that
 selects on something a visitor can care about.
 
 A virtual category looks exactly like a static one: the listing gives no clue that a rule picked
@@ -32,19 +32,19 @@ never competes with one.
 
 ## Behaviour (testable)
 
--   [x] A product with `llv_is_eco === true` draws a green text pill in the **top-right** of its
+-   [x] A product with `pap_is_eco === true` draws a green text pill in the **top-right** of its
         picture, on the card and on the PDP hero, from the same rule.
 -   [x] The existing badge stack is untouched: still top-left, still exactly one on a card, still
         the full list on the PDP.
--   [x] A product carrying both draws both. `LLV-PAP-AGE-008` is eco and on sale: its server-rendered
+-   [x] A product carrying both draws both. `PAP-PAP-AGE-008` is eco and on sale: its server-rendered
         HTML contains `product-card-badge--sale` and `product-card-badge--eco` together. This is the
         case the design exists for.
 -   [x] Products outside `02_papershop` are unaffected, and their own badges still draw:
         `com_fr/category/cat_5` renders 14 cards, 0 eco pictos, 2 sale and 10 material pills;
-        `fashion_fr/category/cat_fio_16` 0 pictos and 9 sale pills; `toolbox_fr` 0 pictos.
--   [x] Every card in the virtual category carries it: `papershop_fr/category/cat_llv_54` renders 20
+        `fashion_fr/category/cat_fsh_16` 0 pictos and 9 sale pills; `toolbox_fr` 0 pictos.
+-   [x] Every card in the virtual category carries it: `papershop_fr/category/cat_pap_54` renders 20
         cards and 20 pictos, four of which also show a sale pill.
--   [x] The rule's reach is visible outside that listing too: `category/cat_llv_2` (Papeterie, mixed)
+-   [x] The rule's reach is visible outside that listing too: `category/cat_pap_2` (Écriture & papier, mixed)
         renders 20 cards and 7 pictos.
 -   [x] The picto is server-rendered, present in HTML fetched with curl and no JavaScript executed,
         because `PRODUCT_FIELDS` is shared by `src/sdk/server.ts` and the client hooks.
@@ -61,7 +61,7 @@ before this is demoed.
 
 ## SDK contract used
 
-`PRODUCT_FIELDS` gains `'llv_is_eco'`. It is a **bare boolean**, like `new` and `sale` — a boolean
+`PRODUCT_FIELDS` gains `'pap_is_eco'`. It is a **bare boolean**, like `new` and `sale` — a boolean
 source field, not a select, so no `{ label value }` sub-selection (that is a GraphQL error) and the
 filter input would take a real `Boolean`. Confirmed present on the GraphQL `Product` type by
 introspection: the type carries 235 fields, one per source field across every catalog, because all
@@ -126,7 +126,7 @@ all fire exactly as before.
 -   **The card's `.slice(0, 1)` stays.** The picto does not live in that array, so raising the slice
     to "make room" would only stack sale and new pills, which
     `feature-product-picture-badges.md` forbids for its own reasons.
--   **`'llv_is_eco'` must stay in `PRODUCT_FIELDS`**, not be inlined at a call site. The shared
+-   **`'pap_is_eco'` must stay in `PRODUCT_FIELDS`**, not be inlined at a call site. The shared
     constant is what keeps the SSR fetch and the post-hydration refetch in lockstep; a one-off list
     makes the picto flicker in after hydration.
 -   **`isEco` must keep `=== true`.** A `||` or a truthiness check badges every product on any
@@ -136,9 +136,9 @@ all fire exactly as before.
 
 ## Notes / not done
 
--   The mark is papershop-only today because `llv_is_eco` is the only flag wired. `01_fashion` has
-    `fio_vegan`, `fio_handmade` and `fio_hypoallergenic`, which are the cheapest next candidates:
+-   The mark is papershop-only today because `pap_is_eco` is the only flag wired. `01_fashion` has
+    `fsh_vegan`, `fsh_handmade` and `fsh_hypoallergenic`, which are the cheapest next candidates:
     one more field in `PRODUCT_FIELDS` and one more condition, no new CSS.
--   No facet or filter was added for `llv_is_eco`. The attribute is already `isFilterable`, so it
+-   No facet or filter was added for `pap_is_eco`. The attribute is already `isFilterable`, so it
     can surface as a facet on its own once coverage rules allow; that is data and admin, not app.
 -   The virtual category's own product count reads 0 in `getCategoryTree` while the listing returns 104. That is a backend gap recorded in the catalog guide, unrelated to this feature.

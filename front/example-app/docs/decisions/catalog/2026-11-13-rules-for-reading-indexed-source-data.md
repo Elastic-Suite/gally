@@ -59,7 +59,7 @@ Chosen option: three rules, kept in `docs/sdk-reference.md` and the specs above.
 ### Confirmation
 
 -   `grep -rn "stock.status\|stock?.status" src` finds no read outside `src/sdk/productFields.ts`.
--   `grep -nE "s\.(new|sale|llv_is_eco)\b" src/sdk/productFields.ts`: each match is followed by
+-   `grep -nE "s\.(new|sale|pap_is_eco)\b" src/sdk/productFields.ts`: each match is followed by
     `=== true`. A new boolean read from `_source` joins that list the same way.
 -   Every entry of `CMS_FIELDS` in `src/sdk/fields.ts` is a key present in the indexed document.
 

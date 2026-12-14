@@ -20,7 +20,7 @@ This decision is older than this ADR. It was made in three steps, each recorded 
 In each case the front held its own list of something the catalog already knew:
 
 -   Axis headings were i18n keys for four axis codes. Venia and Luma read correctly. Newer
-    catalogs showed raw codes such as `fio_clothing_size`. Each new catalog needed three hand
+    catalogs showed raw codes such as `fsh_clothing_size`. Each new catalog needed three hand
     translations per axis.
 -   Both listings hardcoded their sort options, and the two lists had drifted apart. A field the
     merchant marks for sorting never reached the storefront.

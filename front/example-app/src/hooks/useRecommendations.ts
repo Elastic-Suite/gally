@@ -7,12 +7,17 @@ import {
 import type { SearchDocument } from '../sdk/fields'
 
 // Recommendations for a set of seed SKUs, tried in order: the first type that returns anything
-// wins. The PDP asks for related products and falls back to cross-sell, because some catalogues
-// (papershop) have no related-product rules at all.
+// wins. The PDP asks for related products and falls back to cross-sell, for catalogues whose
+// related-product rules do not cover every product.
 export function useRecommendations(
   types: RecommendationType[],
   skus: string[],
-  count: number
+  count: number,
+  // The recommender reads the seed SKUs in order: the first one with a rule fills the strip. By
+  // default they are sorted, so the same set gives the same strip (the cart relies on this).
+  // `keepOrder` sends them as given, for a caller whose order means something: a blog article
+  // lists its main product first (docs/specs/feature-blog-cross-sell.md).
+  { keepOrder = false }: { keepOrder?: boolean } = {}
 ) {
   const { selectedCatalog, selectedLocalizedCatalog } = useCatalog()
   const [products, setProducts] = useState<SearchDocument[]>([])
@@ -20,7 +25,8 @@ export function useRecommendations(
 
   // Joined keys, so a new array with the same contents does not refetch on every render.
   const typesKey = types.join(',')
-  const skusKey = Array.from(new Set(skus)).sort().join(',')
+  const uniqueSkus = Array.from(new Set(skus))
+  const skusKey = (keepOrder ? uniqueSkus : uniqueSkus.sort()).join(',')
   const localizedCatalog = selectedLocalizedCatalog?.code
   const catalogCode = selectedCatalog?.code ?? ''
 

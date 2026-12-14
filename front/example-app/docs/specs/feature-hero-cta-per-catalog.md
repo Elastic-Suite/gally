@@ -14,8 +14,8 @@ The homepage hero ends in one button, and until now that button was hardcoded to
 `homepage.shopDresses` / `homepage.shopDressesQuery`, translated into the three languages as
 `dress` / `robe` / `Kleid`. That was written when the only sample shop sold clothes.
 
-Three sample shops ship now — `fashion` (Fiora Fashion), `toolbox` (Toolbox Bricolage) and
-`papershop` (Le livre & le lièvre) — and the hero kept sending all of them to dresses. On the
+Three sample shops ship now - `fashion` (Fashion), `toolbox` (Hardware) and
+`papershop` (Stationery) - and the hero kept sending all of them to dresses. On the
 hardware shop and the stationery shop the banner's only action returned **zero products**, which
 is the first thing a visitor clicks and the worst possible first impression of a search demo.
 

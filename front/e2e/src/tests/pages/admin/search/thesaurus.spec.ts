@@ -57,7 +57,7 @@ const texts = {
     actions: 'Actions',
   },
   filtersToApply: {
-    name: 'Thesaurus #1 - Synonym',
+    name: 'Legacy (fr, en) - robe = dress',
     type: [
       'Synonym',
       'Expansion',

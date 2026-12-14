@@ -4,9 +4,9 @@
 
 ## Reported
 
-On a Fiora or papershop listing, the compact variant overlay passed the axis heading to the
+On a fashion or stationery listing, the compact variant overlay passed the axis heading to the
 radio group's `aria-label`. When the heading fell back to the raw attribute code, a screen reader
-heard `fio_color` or `fio_clothing_size`.
+heard `fsh_color` or `fsh_clothing_size`.
 
 ## Why it is probably fixed
 

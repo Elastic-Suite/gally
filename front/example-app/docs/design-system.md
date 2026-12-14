@@ -4,17 +4,21 @@ Style inspired by elasticsuite.io. Any visual change MUST comply, or reference a
 
 ## Palette (fixed)
 
-| Token          | Value   | Use                       |
-| -------------- | ------- | ------------------------- |
-| --color-indigo | #1a1a2e | headers, deep bg          |
-| --color-coral  | #ff6b6b | primary accent / CTAs     |
-| --color-bg     | light   | airy backgrounds          |
-| --green-800    | #2e7d32 | the eco mark, and only it |
+| Token          | Value   | Use                            |
+| -------------- | ------- | ------------------------------ |
+| --color-indigo | #1a1a2e | headers, deep bg               |
+| --color-coral  | #ff6b6b | primary accent / CTAs          |
+| --color-bg     | light   | airy backgrounds               |
+| --green-800    | #2e7d32 | the eco mark, and only it      |
+| --brown-700    | #6d4c41 | the leather label, and only it |
 
 `--green-800` is not a third accent. It exists because the eco mark is the one badge whose colour
 _is_ the message, and because the only other green, `--success`, already means "added to cart" on
 the same component and fails AA under white text (2.78:1 against the 4.5:1 the badge needs).
 See `docs/specs/feature-eco-badge.md`.
+
+`--brown-700` follows the same rule for the leather label on the fashion shop: the brown says
+leather before the word does. White on it is 7.6:1. See `docs/specs/feature-leather-label.md`.
 
 ## Brand assets (the one exemption to the palette rule)
 
