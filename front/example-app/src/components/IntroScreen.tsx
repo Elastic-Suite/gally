@@ -16,7 +16,7 @@ export default function IntroScreen() {
     <div className="intro-overlay">
       <div className="intro-card">
         {/* Same wordmark as the header lockup, same white/coral split — here on a light
-            card, so the first word takes --indigo-900 from .intro-logo instead of white. */}
+            card, so the first word takes --primary-900 from .intro-logo instead of white. */}
         <div className="intro-logo">
           Gally <span>example</span>
         </div>

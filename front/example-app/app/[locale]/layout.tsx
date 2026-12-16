@@ -8,6 +8,7 @@ import {
 import { fetchAxisLabels } from '../../src/sdk/axisLabels'
 import { fetchPublicConfiguration } from '../../src/sdk/server'
 import { fetchBundles } from '../../src/sdk/bundles'
+import { getCatalogMood, getMoodFontUrl } from '../../src/sdk/catalogMoods'
 
 // THE point of Phase 2: the catalog is resolved here, on the server, from the URL
 // segment — before a single component renders. The SPA used to mount with no catalog,
@@ -46,18 +47,30 @@ export default async function LocaleLayout({
     fetchBundles(),
   ])
 
+  // The shop's mood is in the server HTML, so the first paint already has its colours, and a
+  // catalog switch is a navigation that brings the new one. No mood: default look, no attribute.
+  // The font <link> is hoisted into <head> by React (precedence), and only this shop loads it.
+  // See docs/specs/feature-catalog-mood.md.
+  const mood = getCatalogMood(resolved.catalog.code)
+  const moodFontUrl = getMoodFontUrl(mood)
+
   return (
-    <Providers
-      locale={locale}
-      catalogs={catalogs}
-      selectedCatalog={resolved.catalog}
-      selectedLocalizedCatalog={resolved.localizedCatalog}
-      categories={categories}
-      axisLabels={axisLabels}
-      config={config}
-      bundles={bundles}
-    >
-      {children}
-    </Providers>
+    <div className="mood-root" data-mood={mood}>
+      {moodFontUrl && (
+        <link rel="stylesheet" href={moodFontUrl} precedence="default" />
+      )}
+      <Providers
+        locale={locale}
+        catalogs={catalogs}
+        selectedCatalog={resolved.catalog}
+        selectedLocalizedCatalog={resolved.localizedCatalog}
+        categories={categories}
+        axisLabels={axisLabels}
+        config={config}
+        bundles={bundles}
+      >
+        {children}
+      </Providers>
+    </div>
   )
 }

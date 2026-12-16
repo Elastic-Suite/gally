@@ -102,7 +102,9 @@ export default function ProductCard({ product }: Props) {
           )}
           <span
             style={
-              isDiscounted ? { color: 'var(--coral-500)', fontWeight: 600 } : {}
+              isDiscounted
+                ? { color: 'var(--accent-500)', fontWeight: 600 }
+                : {}
             }
           >
             {formatPrice(price)}

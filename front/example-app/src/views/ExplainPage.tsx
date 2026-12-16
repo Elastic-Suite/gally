@@ -119,7 +119,7 @@ export default function ExplainPage() {
           style={{
             background: 'white',
             color: 'var(--gray-900)',
-            border: '2px solid var(--indigo-200)',
+            border: '2px solid var(--primary-200)',
             width: '100%',
             maxWidth: '500px',
             padding: '0.75rem 1.25rem',

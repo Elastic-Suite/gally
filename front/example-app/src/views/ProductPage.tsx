@@ -187,15 +187,7 @@ export default function ProductPage({
         </div>
 
         <div className="product-detail-info">
-          <span
-            style={{
-              fontSize: '0.75rem',
-              background: 'var(--indigo-50)',
-              padding: '0.25rem 0.75rem',
-              borderRadius: 'var(--radius-pill)',
-              color: 'var(--indigo-700)',
-            }}
-          >
+          <span className="product-detail-type">
             {p.typeId === 'configurable'
               ? t('page.type.configurable')
               : t('page.type.simple')}
@@ -217,7 +209,7 @@ export default function ProductPage({
                 {formatPrice(p.originalPrice)}
               </span>
             )}
-            <span style={p.isDiscounted ? { color: 'var(--coral-500)' } : {}}>
+            <span style={p.isDiscounted ? { color: 'var(--accent-500)' } : {}}>
               {formatPrice(p.price)}
             </span>
           </div>
@@ -261,7 +253,7 @@ export default function ProductPage({
                   : t('page.inStockNoCount')}
               </span>
             ) : (
-              <span style={{ color: 'var(--coral-500)' }}>
+              <span style={{ color: 'var(--accent-500)' }}>
                 <Icon name="close" />
                 {t('page.outOfStockLong')}
               </span>
