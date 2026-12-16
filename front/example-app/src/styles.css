@@ -13,16 +13,24 @@
 
 :root {
   /* Colors */
-  --indigo-900: #1e1b4b;
-  --indigo-800: #283593;
-  --indigo-700: #303f9f;
-  --indigo-600: #3949ab;
-  --indigo-500: #3f51b5;
-  --indigo-100: #e8eaf6;
-  --indigo-50: #f5f5ff;
-  --coral-500: #ff6b6b;
-  --coral-400: #ff8a80;
-  --coral-600: #e55353;
+  --primary-900: #1e1b4b;
+  --primary-800: #283593;
+  --primary-700: #303f9f;
+  --primary-600: #3949ab;
+  --primary-500: #3f51b5;
+  --primary-200: #c5cae9;
+  --primary-100: #e8eaf6;
+  --primary-50: #f5f5ff;
+  --accent-500: #ff6b6b;
+  --accent-400: #ff8a80;
+  --accent-600: #e55353;
+  /* The background under white text. Default: the accent itself. A mood sets it to a darker
+     step so white text keeps 4.5:1. */
+  --accent-fill: var(--accent-500);
+  /* The brand wordmark's own colours. Fixed: a catalog mood changes --primary-* and --accent-*,
+     never these. They hold the default values of those two scales. */
+  --brand-ink: #1e1b4b;
+  --brand-accent: #ff6b6b;
   --white: #ffffff;
   /* Light scrim for an overlay that sits on top of imagery and must stay readable without
      hiding what is underneath. Paired with a backdrop blur, never used flat — the blur is what
@@ -83,6 +91,231 @@
   --shadow-lg: 0 8px 30px rgba(30, 27, 75, 0.12);
 }
 
+/* ─── Catalog moods ──────────────────────────────────────────
+   app/[locale]/layout.tsx sets data-mood on .mood-root from src/sdk/catalogMoods.ts. The mood
+   applies at the page root through :has(), so body and anything portalled into it take it too.
+   A catalog with no mood keeps :root. Values come from the catalog-moods mockup, variant C
+   without its hero surfaces and top stripe. See docs/specs/feature-catalog-mood.md.
+
+   Every mood MUST set --accent-fill itself. It is the background under white text, and a
+   custom property is resolved where it is declared: inherited from :root it would stay the
+   default coral whatever the mood sets --accent-500 to. */
+.mood-root {
+  /* No box of its own: a real box here would break the sticky header and the fixed overlays. */
+  display: contents;
+}
+
+/* Fashion: ink black and dusty rose, a fashion-magazine serif, square corners. */
+:root:has([data-mood='boutique']) {
+  --primary-900: #141414;
+  --primary-800: #1f1f1f;
+  --primary-700: #2b2b2b;
+  --primary-600: #3a3a3a;
+  --primary-500: #575757;
+  --primary-200: #dcd4cd;
+  --primary-100: #efe9e4;
+  --primary-50: #faf6f2;
+  --accent-400: #d9988f;
+  --accent-500: #c4766c;
+  --accent-600: #a65a51;
+  --accent-fill: var(--accent-600);
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --radius-sm: 0;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-pill: 0;
+}
+:root:has([data-mood='boutique']) :is(h1, h2, h3) {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root:has([data-mood='boutique']) .category-nav-item > a {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+}
+:root:has([data-mood='boutique']) .btn {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+}
+:root:has([data-mood='boutique']) .header {
+  background: var(--white);
+}
+:root:has([data-mood='boutique']) .home-hero-copy h1 {
+  color: var(--primary-900);
+  font-size: 3rem;
+  font-weight: 400;
+  text-transform: none;
+}
+/* Ink badges, except eco and leather: their colour is their meaning. */
+:root:has([data-mood='boutique'])
+  .product-card-badge:not(.product-card-badge--eco, .product-card-badge--leather) {
+  background: var(--primary-900);
+}
+
+/* Hardware: graphite and safety orange, condensed bold capitals like tool packaging. */
+:root:has([data-mood='workshop']) {
+  --primary-900: #1b1f24;
+  --primary-800: #262c33;
+  --primary-700: #323a43;
+  --primary-600: #3f4a55;
+  --primary-500: #56636f;
+  --primary-200: #d2d8dc;
+  --primary-100: #eceff1;
+  --primary-50: #f5f6f7;
+  --accent-400: #f08a3c;
+  --accent-500: #e35d0b;
+  --accent-600: #c24e08;
+  --accent-fill: var(--accent-600);
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 6px;
+}
+:root:has([data-mood='workshop']) :is(h1, h2, h3) {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+:root:has([data-mood='workshop']) .btn {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 1.05rem;
+}
+:root:has([data-mood='workshop']) .header {
+  background: var(--primary-50);
+}
+:root:has([data-mood='workshop']) .home-hero-copy h1 {
+  display: inline-block;
+  color: var(--primary-900);
+  font-size: 3.2rem;
+  line-height: 1;
+  padding-bottom: 0.7rem;
+  box-shadow: inset 0 -6px 0 var(--accent-500);
+}
+
+/* Stationery: forest ink and terracotta on warm paper, a book serif, soft corners. */
+:root:has([data-mood='paper']) {
+  --primary-900: #1f3326;
+  --primary-800: #2c4a36;
+  --primary-700: #365a42;
+  --primary-600: #3f6b4e;
+  --primary-500: #578466;
+  --primary-200: #e4d9c6;
+  --primary-100: #f4eee3;
+  --primary-50: #fdfbf7;
+  --accent-400: #d88464;
+  --accent-500: #c0623e;
+  --accent-600: #9f4c2d;
+  --accent-fill: var(--accent-600);
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+}
+:root:has([data-mood='paper']) :is(h1, h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root:has([data-mood='paper']) body,
+:root:has([data-mood='paper']) .header {
+  background: var(--primary-50);
+}
+:root:has([data-mood='paper']) .home-hero-copy h1 {
+  color: var(--primary-900);
+  text-transform: none;
+}
+:root:has([data-mood='paper']) .home-hero-copy h1::after {
+  content: '';
+  display: block;
+  width: 4rem;
+  height: 3px;
+  margin-top: 1rem;
+  background: var(--accent-500);
+  border-radius: 2px;
+}
+
+/* Banner surfaces: the homepage hero and the category banner, per mood. Ground in the mood's own
+   primary tints, pattern lines in a light mix of --primary-600, so the pattern sits in the
+   surface. See docs/specs/feature-catalog-mood-hero-surfaces.md. */
+:root:has([data-mood='boutique']) :is(.home-hero, .category-hero) {
+  background: linear-gradient(
+    120deg,
+    var(--primary-100) 0%,
+    var(--primary-50) 60%,
+    var(--white) 100%
+  );
+  border: 0;
+  border-bottom: 1px solid var(--primary-900);
+  box-shadow: none;
+}
+:root:has([data-mood='workshop']) :is(.home-hero, .category-hero) {
+  background: linear-gradient(
+        color-mix(in srgb, var(--primary-600) 9%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 24px 24px,
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--primary-600) 9%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 24px 24px,
+    linear-gradient(
+      120deg,
+      var(--primary-100) 0%,
+      var(--primary-50) 60%,
+      var(--white) 100%
+    );
+  border: 0;
+  border-bottom: 3px solid var(--primary-900);
+  box-shadow: none;
+}
+/* Stationery: a notebook page. Near-white warm paper, ruled lines in a pale forest ink across the whole
+   banner, and a terracotta margin line. */
+:root:has([data-mood='paper']) :is(.home-hero, .category-hero) {
+  background: linear-gradient(
+      90deg,
+      transparent 1.5rem,
+      var(--accent-400) 1.5rem calc(1.5rem + 2px),
+      transparent 0
+    ),
+    repeating-linear-gradient(
+      transparent 0 31px,
+      color-mix(in srgb, var(--primary-600) 6%, transparent) 31px 32px
+    ),
+    linear-gradient(
+      120deg,
+      var(--primary-100) 0%,
+      var(--primary-50) 60%,
+      var(--white) 100%
+    );
+  border-color: color-mix(in srgb, var(--primary-600) 15%, transparent);
+  box-shadow: none;
+}
+
+/* Soft surfaces: on fashion and stationery, the product cards, the filter panel and the product
+   block take a light tint halfway between the shop's lightest tint and white, instead of white
+   boxes. Hardware keeps white: its page is mostly white already.
+   See docs/specs/feature-catalog-mood-soft-surfaces.md. */
+:root:has([data-mood='boutique'], [data-mood='paper']) {
+  --surface-soft: color-mix(in srgb, var(--primary-50) 50%, var(--white));
+  --surface-soft-border: var(--primary-100);
+}
+:root:has([data-mood='boutique'], [data-mood='paper'])
+  :is(.product-card, .facets-sidebar, .product-detail) {
+  background: var(--surface-soft);
+  border-color: var(--surface-soft-border);
+}
+/* One step darker, or the pill vanishes into the soft product block. */
+:root:has([data-mood='boutique'], [data-mood='paper']) .product-detail-type {
+  background: var(--primary-100);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -107,12 +340,12 @@ h4 {
 }
 
 a {
-  color: var(--indigo-600);
+  color: var(--primary-600);
   text-decoration: none;
   transition: color 0.2s;
 }
 a:hover {
-  color: var(--coral-500);
+  color: var(--accent-500);
 }
 
 /* ─── Layout ─────────────────────────────────────────────── */
@@ -162,7 +395,7 @@ a:hover {
    category nav. The tint lives here and NOT on .header-sticky-group: the search band paints
    nothing (docs/specs/feature-sticky-search-band.md). */
 .header {
-  background: linear-gradient(180deg, var(--indigo-50) 0%, var(--white) 100%);
+  background: linear-gradient(180deg, var(--primary-50) 0%, var(--white) 100%);
   color: var(--gray-900);
   padding: 0 2rem;
   border-bottom: 1px solid var(--gray-200);
@@ -236,17 +469,18 @@ a:hover {
   display: inline-flex;
   align-items: baseline;
   gap: 0.3rem;
-  font-family: var(--font-display);
+  /* Brand type, not a title: stays Geist whatever the catalog mood sets --font-display to. */
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .header-logo-name {
-  color: var(--indigo-900);
+  color: var(--brand-ink);
 }
 .header-logo-accent {
-  color: var(--coral-500);
+  color: var(--brand-accent);
 }
 
 .header-nav {
@@ -274,14 +508,14 @@ a:hover {
 }
 .header-nav > a:hover,
 .footer-nav > a:hover {
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 .header-nav > a.active,
 .header-nav > a.active:hover,
 .footer-nav > a.active,
 .footer-nav > a.active:hover {
-  color: var(--indigo-700);
-  border-bottom-color: var(--indigo-600);
+  color: var(--primary-700);
+  border-bottom-color: var(--primary-600);
 }
 
 .header-controls {
@@ -324,7 +558,7 @@ a:hover {
   border-color: var(--gray-400);
 }
 .context-select:focus-visible {
-  border-color: var(--indigo-600);
+  border-color: var(--primary-600);
 }
 .context-select option {
   background: var(--white);
@@ -425,8 +659,8 @@ a:hover {
   background: linear-gradient(var(--white), var(--white)) padding-box,
     linear-gradient(
         var(--search-border-angle),
-        var(--indigo-600),
-        var(--coral-500)
+        var(--primary-600),
+        var(--accent-500)
       )
       border-box;
   color: var(--gray-900);
@@ -482,8 +716,8 @@ a:hover {
      out from. The panel text is dark to match. */
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--indigo-50) 88%, transparent) 0%,
-    color-mix(in srgb, var(--indigo-100) 88%, transparent) 100%
+    color-mix(in srgb, var(--primary-50) 88%, transparent) 0%,
+    color-mix(in srgb, var(--primary-100) 88%, transparent) 100%
   );
   /* Prefixed FIRST, standard LAST — not the usual cosmetic ordering. Next's CSS
      minifier (lightningcss) treats the two as one property and keeps only the last
@@ -552,7 +786,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 700;
-  color: var(--indigo-900);
+  color: var(--primary-900);
   line-height: 1.25;
 }
 .search-prompt-subtitle {
@@ -587,11 +821,11 @@ a:hover {
   border-radius: var(--radius-sm);
 }
 .autocomplete-item:hover {
-  background: var(--indigo-50);
+  background: var(--primary-50);
 }
 .autocomplete-item.highlighted {
-  background: var(--indigo-100);
-  box-shadow: inset 3px 0 0 var(--coral-400);
+  background: var(--primary-100);
+  box-shadow: inset 3px 0 0 var(--accent-400);
 }
 .autocomplete-item:last-child {
   border-bottom: none;
@@ -634,7 +868,7 @@ a:hover {
   box-shadow: var(--shadow-lg);
 }
 .autocomplete-item.autocomplete-product:hover .autocomplete-info .name {
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 .autocomplete-item.autocomplete-product .autocomplete-thumb img {
   transition: transform 0.25s ease;
@@ -659,8 +893,8 @@ a:hover {
    nothing to contrast against — needs its own tint + a thicker ring to
    actually read as "selected" rather than a barely-there hairline. */
 .autocomplete-item.autocomplete-product.highlighted {
-  background: var(--indigo-100);
-  box-shadow: var(--shadow-md), 0 0 0 3px var(--indigo-600);
+  background: var(--primary-100);
+  box-shadow: var(--shadow-md), 0 0 0 3px var(--primary-600);
 }
 
 .autocomplete-thumb {
@@ -691,7 +925,7 @@ a:hover {
 }
 .autocomplete-info .price {
   font-size: 1.05rem;
-  color: var(--coral-500);
+  color: var(--accent-500);
   font-weight: 600;
   margin-top: 0.35rem;
 }
@@ -729,7 +963,7 @@ a:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--indigo-900);
+  color: var(--primary-900);
   border-bottom: 1px solid var(--gray-200);
 }
 
@@ -837,7 +1071,7 @@ a:hover {
   transition: color 0.2s;
 }
 .cart-badge:hover {
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 /* Two classes: .icon, defined further down, would otherwise win and shrink it to 1em. */
 .cart-badge .cart-icon {
@@ -849,7 +1083,7 @@ a:hover {
   position: absolute;
   top: -0.25rem;
   right: -0.5rem;
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
   width: 18px;
   height: 18px;
@@ -898,7 +1132,7 @@ a:hover {
 .hero {
   background: radial-gradient(
       ellipse at 50% 0%,
-      var(--indigo-50) 0%,
+      var(--primary-50) 0%,
       transparent 65%
     ),
     var(--white);
@@ -918,9 +1152,9 @@ a:hover {
   margin: 0 auto 1.25rem;
   background: linear-gradient(
     90deg,
-    var(--indigo-900) 0%,
-    var(--indigo-600) 55%,
-    var(--coral-500) 100%
+    var(--primary-900) 0%,
+    var(--primary-600) 55%,
+    var(--accent-500) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -960,10 +1194,10 @@ a:hover {
   font-family: var(--font-display);
   font-size: 2.2rem;
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
 }
 .stat-value.coral {
-  color: var(--coral-500);
+  color: var(--accent-500);
 }
 
 .stat-label {
@@ -1007,7 +1241,7 @@ a:hover {
   background: linear-gradient(
     110deg,
     var(--gray-100) 0%,
-    var(--indigo-50) 100%
+    var(--primary-50) 100%
   );
   border: 1px solid var(--gray-300);
   box-shadow: var(--shadow-md);
@@ -1144,14 +1378,14 @@ a:hover {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--coral-500);
+  color: var(--accent-500);
 }
 .product-slider--panel h2 {
   margin: 0 0 1.25rem;
   font-size: 1.9rem;
   font-weight: 800;
   line-height: 1.1;
-  color: var(--indigo-900);
+  color: var(--primary-900);
 }
 .product-slider--panel .slider-track {
   display: grid;
@@ -1240,7 +1474,7 @@ a:hover {
   margin: 3rem 0;
   padding: 3.5rem 2rem;
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--indigo-50), var(--white));
+  background: linear-gradient(180deg, var(--primary-50), var(--white));
   border: 1px solid var(--gray-300);
   box-shadow: var(--shadow-md);
 }
@@ -1253,7 +1487,7 @@ a:hover {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--coral-600);
+  color: var(--accent-600);
 }
 
 .home-vector-eyebrow .icon {
@@ -1326,7 +1560,7 @@ a:hover {
 .home-vector-go {
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--coral-600);
+  color: var(--accent-600);
 }
 
 @media (max-width: 768px) {
@@ -1362,7 +1596,7 @@ a:hover {
 .product-card-image {
   width: 100%;
   height: var(--product-card-image-height);
-  background: linear-gradient(135deg, var(--indigo-50), var(--gray-100));
+  background: linear-gradient(135deg, var(--primary-50), var(--gray-100));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1395,7 +1629,7 @@ a:hover {
 }
 
 .product-card-badge {
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-pill);
@@ -1406,10 +1640,10 @@ a:hover {
 /* Coral is the marketing accent and indigo the classification one — the same split the blog
    topic pill below makes. "New" and "Sale" promote; a material is a fact about the product. */
 .product-card-badge--sale {
-  background: var(--coral-600);
+  background: var(--accent-600);
 }
 .product-card-badge--material {
-  background: var(--indigo-800);
+  background: var(--primary-800);
 }
 /* Black for shop-only products: apart from the coral promotions, indigo facts and green eco.
    docs/specs/feature-exclusive-badge.md */
@@ -1737,7 +1971,7 @@ a:hover {
 
 .product-card-price {
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   font-size: var(--product-card-price-size);
 }
 
@@ -1765,20 +1999,20 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--indigo-800);
+  background: var(--primary-800);
   color: white;
 }
 .btn-primary:hover {
-  background: var(--indigo-700);
+  background: var(--primary-700);
   color: white;
 }
 
 .btn-coral {
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
 }
 .btn-coral:hover {
-  background: var(--coral-600);
+  background: var(--accent-600);
   color: white;
 }
 
@@ -1788,8 +2022,8 @@ a:hover {
   color: var(--gray-700);
 }
 .btn-outline:hover {
-  border-color: var(--indigo-500);
-  color: var(--indigo-600);
+  border-color: var(--primary-500);
+  color: var(--primary-600);
 }
 
 /* Dark and light marketing buttons of the homepage blocks: dark on the light hero and panels,
@@ -1938,7 +2172,7 @@ a:hover {
   font-family: var(--font-sans);
 }
 .facet-search:focus {
-  border-color: var(--indigo-500);
+  border-color: var(--primary-500);
 }
 
 .facet-option {
@@ -1952,11 +2186,11 @@ a:hover {
   transition: color 0.15s;
 }
 .facet-option:hover {
-  color: var(--indigo-600);
+  color: var(--primary-600);
 }
 
 .facet-option input[type='checkbox'] {
-  accent-color: var(--indigo-600);
+  accent-color: var(--primary-600);
 }
 
 .facet-option .count {
@@ -1979,17 +2213,17 @@ a:hover {
   gap: 0.35rem;
   padding: 0.35rem 0.75rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--indigo-100);
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  border: 1px solid var(--primary-100);
+  background: var(--primary-50);
+  color: var(--primary-700);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   cursor: pointer;
   transition: all 0.15s;
 }
 .filter-chip:hover {
-  border-color: var(--coral-500);
-  color: var(--coral-600);
+  border-color: var(--accent-500);
+  color: var(--accent-600);
 }
 
 .filter-chip-clear {
@@ -2004,13 +2238,13 @@ a:hover {
 
 .facet-show-more {
   font-size: 0.8rem;
-  color: var(--indigo-600);
+  color: var(--primary-600);
   cursor: pointer;
   margin-top: 0.5rem;
   font-weight: 500;
 }
 .facet-show-more:hover {
-  color: var(--coral-500);
+  color: var(--accent-500);
 }
 
 /* ─── Swatch Facet ───────────────────────────────────────── */
@@ -2032,8 +2266,8 @@ a:hover {
   transform: scale(1.15);
 }
 .swatch.active {
-  border-color: var(--indigo-600);
-  box-shadow: 0 0 0 2px var(--indigo-100);
+  border-color: var(--primary-600);
+  box-shadow: 0 0 0 2px var(--primary-100);
 }
 
 /* ─── Price Slider ───────────────────────────────────────── */
@@ -2077,7 +2311,7 @@ a:hover {
   position: absolute;
   top: 8px;
   height: 4px;
-  background: linear-gradient(90deg, var(--indigo-600), var(--coral-500));
+  background: linear-gradient(90deg, var(--primary-600), var(--accent-500));
   border-radius: 2px;
 }
 
@@ -2097,7 +2331,7 @@ a:hover {
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
-  background: var(--indigo-600);
+  background: var(--primary-600);
   border-radius: 50%;
   border: 2px solid white;
   box-shadow: var(--shadow-sm);
@@ -2107,7 +2341,7 @@ a:hover {
 .price-slider input[type='range']::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  background: var(--indigo-600);
+  background: var(--primary-600);
   border-radius: 50%;
   border: 2px solid white;
   box-shadow: var(--shadow-sm);
@@ -2124,8 +2358,8 @@ a:hover {
 }
 
 .price-value-badge {
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
@@ -2184,7 +2418,7 @@ a:hover {
 }
 .products-sort select:focus-visible,
 .products-sort-direction:focus-visible {
-  border-color: var(--indigo-600);
+  border-color: var(--primary-600);
 }
 
 /* Shared by the search results and the category page, and by ProductGridSkeleton standing in
@@ -2238,13 +2472,13 @@ a:hover {
   transition: all 0.2s;
 }
 .pagination button:hover {
-  border-color: var(--indigo-500);
-  color: var(--indigo-600);
+  border-color: var(--primary-500);
+  color: var(--primary-600);
 }
 .pagination button.active {
-  background: var(--indigo-600);
+  background: var(--primary-600);
   color: white;
-  border-color: var(--indigo-600);
+  border-color: var(--primary-600);
 }
 .pagination button:disabled {
   opacity: 0.4;
@@ -2278,7 +2512,7 @@ a:hover {
 
 .product-detail-image {
   aspect-ratio: 1;
-  background: linear-gradient(135deg, var(--indigo-50), var(--gray-100));
+  background: linear-gradient(135deg, var(--primary-50), var(--gray-100));
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -2293,6 +2527,14 @@ a:hover {
   margin-bottom: 0.5rem;
 }
 
+/* The product type pill ("Simple" / "Configurable"). */
+.product-detail-type {
+  font-size: 0.75rem;
+  background: var(--primary-50);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  color: var(--primary-700);
+}
 .product-detail-brand {
   color: var(--gray-500);
   font-size: 0.9rem;
@@ -2302,7 +2544,7 @@ a:hover {
 .product-detail-price {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   margin-bottom: 1.5rem;
 }
 
@@ -2333,9 +2575,9 @@ a:hover {
 }
 .variant-option:hover,
 .variant-option.selected {
-  border-color: var(--indigo-600);
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  border-color: var(--primary-600);
+  background: var(--primary-50);
+  color: var(--primary-700);
 }
 
 .product-detail-actions {
@@ -2406,13 +2648,13 @@ a:hover {
 
 /* Same hover as .btn-outline, so the stepper answers the pointer like the remove button beside it. */
 .cart-item-qty button:hover {
-  border-color: var(--indigo-500);
-  color: var(--indigo-600);
+  border-color: var(--primary-500);
+  color: var(--primary-600);
 }
 
 .cart-item-price {
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   min-width: 80px;
   text-align: right;
 }
@@ -2427,7 +2669,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--coral-500);
+  color: var(--accent-500);
   font-size: 1rem;
 }
 
@@ -2596,7 +2838,7 @@ a:hover {
 }
 .rank-score-fill {
   height: 100%;
-  background: linear-gradient(90deg, #7c4dff, var(--coral-500));
+  background: linear-gradient(90deg, #7c4dff, var(--accent-500));
   border-radius: 2px;
 }
 
@@ -2632,11 +2874,11 @@ a:hover {
   margin-top: 0.75rem;
   padding: 0.5rem 0.75rem;
   background: rgba(255, 107, 107, 0.06);
-  border-left: 3px solid var(--coral-500);
+  border-left: 3px solid var(--accent-500);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--coral-600);
+  color: var(--accent-600);
 }
 .boost-icon {
   font-size: 1rem;
@@ -2698,7 +2940,7 @@ a:hover {
 
 .field-match-bar {
   height: 100%;
-  background: linear-gradient(90deg, #7c4dff, var(--indigo-500));
+  background: linear-gradient(90deg, #7c4dff, var(--primary-500));
   border-radius: 3px;
   transition: width 0.4s ease;
 }
@@ -2711,7 +2953,7 @@ a:hover {
 }
 
 .explain-rank-card.story-highlight {
-  border-color: var(--coral-500);
+  border-color: var(--accent-500);
   transform: scale(1.01);
 }
 
@@ -2766,8 +3008,8 @@ a:hover {
 .category-nav-item > a:hover,
 .category-nav-item > a.in-trail,
 .category-nav-item > a.active {
-  color: var(--indigo-700);
-  border-bottom-color: var(--indigo-600);
+  color: var(--primary-700);
+  border-bottom-color: var(--primary-600);
 }
 .category-nav-item > a.active {
   font-weight: 600;
@@ -2815,8 +3057,8 @@ a:hover {
 .category-nav-submenu li a:hover,
 .category-nav-submenu li a.in-trail,
 .category-nav-submenu li a.active {
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
 }
 .category-nav-submenu li a.active {
   font-weight: 600;
@@ -2845,8 +3087,8 @@ a:hover {
   margin-right: 1rem; /* keeps the count clear of the chevron on the widest row */
 }
 .category-nav-submenu li.open > a {
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
 }
 /* Flush with the first panel (borders overlap by 1px): a gap would close it while the pointer
    crosses. Which row is open, and the delay before switching, live in CategoryNav.tsx. */
@@ -2861,7 +3103,7 @@ a:hover {
 }
 .category-nav-submenu .category-nav-see-all a {
   font-weight: 600;
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 
 /* ─── Recommendations ────────────────────────────────────── */
@@ -2893,8 +3135,8 @@ a:hover {
   color: var(--gray-500);
 }
 .checkout-step.active {
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
 }
 .checkout-step.completed {
   color: var(--success);
@@ -2918,7 +3160,7 @@ a:hover {
   width: 32px;
   height: 32px;
   border: 3px solid var(--gray-200);
-  border-top-color: var(--indigo-600);
+  border-top-color: var(--primary-600);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-right: 1rem;
@@ -3034,13 +3276,13 @@ a:hover {
 }
 /* Keyed on the anchors and the separator, so every breadcrumb that is still a plain string
    (search, blog, CMS, product, vector search) renders exactly as before. A breadcrumb link
-   inherits the grey rather than taking the global --indigo-600 link colour: a row of indigo
+   inherits the grey rather than taking the global --primary-600 link colour: a row of indigo
    labels reads as buttons, not as a path. */
 .breadcrumb a {
   color: inherit;
 }
 .breadcrumb a:hover {
-  color: var(--coral-500);
+  color: var(--accent-500);
   text-decoration: underline;
 }
 .breadcrumb [aria-current='page'] {
@@ -3064,18 +3306,18 @@ a:hover {
   min-height: 10.5rem;
   margin-top: 0.5rem;
   padding: 1.75rem calc(15.75rem + 5rem) 1.75rem 2.5rem;
-  border: 1px solid var(--indigo-100);
+  border: 1px solid var(--primary-100);
   border-radius: var(--radius-lg);
   background: linear-gradient(
     120deg,
-    var(--indigo-100) 0%,
-    var(--indigo-50) 55%,
+    var(--primary-100) 0%,
+    var(--primary-50) 55%,
     var(--white) 100%
   );
 }
 .category-hero h1 {
   font-size: 2.4rem;
-  color: var(--indigo-900);
+  color: var(--primary-900);
 }
 .category-hero-count {
   font-size: 0.9rem;
@@ -3172,7 +3414,7 @@ a:hover {
    down, the same lockup and section links as row 1, the powered-by line under a full-width
    rule as row 2. */
 .footer {
-  background: linear-gradient(0deg, var(--indigo-50) 0%, var(--white) 100%);
+  background: linear-gradient(0deg, var(--primary-50) 0%, var(--white) 100%);
   color: var(--gray-600);
   border-top: 1px solid var(--gray-200);
   padding: 0 2rem;
@@ -3217,7 +3459,7 @@ a:hover {
 }
 /* Scoped to the line, never `.footer a`: that would recolour the section links above. */
 .footer p a {
-  color: var(--indigo-700);
+  color: var(--primary-700);
   font-weight: 500;
 }
 
@@ -3274,7 +3516,7 @@ a:hover {
 }
 
 .event-log-title {
-  color: var(--coral-400);
+  color: var(--accent-400);
   font-weight: 700;
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
@@ -3304,7 +3546,7 @@ a:hover {
   position: fixed;
   bottom: 1rem;
   left: 1rem;
-  background: var(--indigo-800);
+  background: var(--primary-800);
   color: white;
   border: none;
   padding: 0.6rem 1.25rem;
@@ -3318,12 +3560,12 @@ a:hover {
   transition: all 0.2s;
 }
 .tracking-insights-toggle:hover {
-  background: var(--indigo-700);
+  background: var(--primary-700);
   transform: translateY(-1px);
 }
 
 .insights-badge {
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-pill);
@@ -3354,14 +3596,14 @@ a:hover {
   justify-content: space-between;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--gray-100);
-  background: var(--indigo-50);
+  background: var(--primary-50);
 }
 .insights-header h3 {
   font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 600;
   margin: 0;
-  color: var(--indigo-800);
+  color: var(--primary-800);
 }
 
 .insights-close {
@@ -3477,7 +3719,7 @@ a:hover {
 }
 
 .explain-badge {
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-pill);
@@ -3539,7 +3781,7 @@ a:hover {
 
 .explain-error {
   padding: 1rem 1.25rem;
-  color: var(--coral-500);
+  color: var(--accent-500);
   font-size: 0.8rem;
 }
 
@@ -3606,7 +3848,7 @@ a:hover {
 }
 .explain-section.boost {
   background: rgba(255, 107, 107, 0.06);
-  border-left: 3px solid var(--coral-500);
+  border-left: 3px solid var(--accent-500);
 }
 
 .explain-section-label {
@@ -3667,7 +3909,7 @@ a:hover {
 
 .explain-match-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #7c4dff, var(--coral-500));
+  background: linear-gradient(90deg, #7c4dff, var(--accent-500));
   border-radius: 2px;
 }
 
@@ -3708,9 +3950,9 @@ a:hover {
   inset: 0;
   background: linear-gradient(
     135deg,
-    var(--indigo-900) 0%,
-    var(--indigo-700) 50%,
-    var(--coral-500) 100%
+    var(--primary-900) 0%,
+    var(--primary-700) 50%,
+    var(--accent-500) 100%
   );
   display: flex;
   align-items: center;
@@ -3730,19 +3972,19 @@ a:hover {
 }
 
 .intro-logo {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--indigo-900);
+  color: var(--brand-ink);
   margin-bottom: 1.5rem;
 }
 .intro-logo span {
-  color: var(--coral-500);
+  color: var(--brand-accent);
 }
 
 .intro-card h1 {
   font-size: 1.8rem;
-  color: var(--indigo-900);
+  color: var(--primary-900);
   margin-bottom: 0.75rem;
 }
 
@@ -3817,7 +4059,7 @@ a:hover {
   transition: all 0.2s;
 }
 .audience-btn.active {
-  background: var(--indigo-800);
+  background: var(--primary-800);
   color: white;
 }
 
@@ -3882,10 +4124,10 @@ a:hover {
   padding: 0;
 }
 .story-segment.active {
-  background: var(--coral-500);
+  background: var(--accent-500);
 }
 .story-segment.done {
-  background: var(--indigo-600);
+  background: var(--primary-600);
 }
 
 .story-close {
@@ -3904,7 +4146,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   margin-bottom: 0.75rem;
 }
 
@@ -3938,7 +4180,7 @@ a:hover {
 .story-gain {
   display: inline-block;
   background: rgba(255, 107, 107, 0.1);
-  color: var(--coral-600);
+  color: var(--accent-600);
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
@@ -3960,7 +4202,7 @@ a:hover {
   position: fixed;
   top: 80px;
   right: 1rem;
-  background: var(--indigo-800);
+  background: var(--primary-800);
   color: white;
   border: none;
   padding: 0.6rem 1.25rem;
@@ -3974,7 +4216,7 @@ a:hover {
   transition: all 0.2s;
 }
 .story-resume-pill:hover {
-  background: var(--indigo-700);
+  background: var(--primary-700);
 }
 
 /* ─── Closing / Bilan Page ───────────────────────────────── */
@@ -4003,11 +4245,11 @@ a:hover {
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   display: block;
 }
 .closing-stat-value.coral {
-  color: var(--coral-500);
+  color: var(--accent-500);
 }
 
 .closing-stat-label {
@@ -4075,7 +4317,7 @@ a:hover {
   color: var(--gray-800);
 }
 .closing-compare-col.gally .closing-compare-value {
-  color: var(--coral-600);
+  color: var(--accent-600);
 }
 
 .closing-compare-note {
@@ -4128,8 +4370,8 @@ a:hover {
   position: relative;
 }
 .pricing-card.featured {
-  border-color: var(--coral-500);
-  box-shadow: 0 0 0 1px var(--coral-500);
+  border-color: var(--accent-500);
+  box-shadow: 0 0 0 1px var(--accent-500);
 }
 
 .pricing-badge {
@@ -4137,7 +4379,7 @@ a:hover {
   top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--coral-500);
+  background: var(--accent-fill);
   color: white;
   padding: 0.15rem 0.75rem;
   border-radius: var(--radius-pill);
@@ -4155,7 +4397,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 700;
-  color: var(--indigo-800);
+  color: var(--primary-800);
   margin-bottom: 1rem;
 }
 .pricing-price span {
@@ -4202,7 +4444,7 @@ a:hover {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: linear-gradient(to bottom, var(--indigo-500), var(--coral-500));
+  background: linear-gradient(to bottom, var(--primary-500), var(--accent-500));
   border-radius: 1px;
 }
 
@@ -4227,16 +4469,16 @@ a:hover {
   z-index: 1;
 }
 .timeline-dot.search {
-  background: var(--indigo-600);
+  background: var(--primary-600);
 }
 .timeline-dot.display {
-  background: var(--indigo-500);
+  background: var(--primary-500);
 }
 .timeline-dot.view {
   background: #7c4dff;
 }
 .timeline-dot.cart {
-  background: var(--coral-500);
+  background: var(--accent-500);
 }
 .timeline-dot.order {
   background: var(--success);
@@ -4260,8 +4502,8 @@ a:hover {
 
 .timeline-badge {
   display: inline-block;
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
   padding: 0.1rem 0.5rem;
   border-radius: var(--radius-sm);
   font-size: 0.7rem;
@@ -4286,7 +4528,7 @@ a:hover {
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
   padding: 1rem;
-  background: var(--indigo-50);
+  background: var(--primary-50);
   border-radius: var(--radius-md);
 }
 
@@ -4296,7 +4538,7 @@ a:hover {
   padding: 0.5rem;
 }
 .timeline-summary-item strong {
-  color: var(--indigo-700);
+  color: var(--primary-700);
   display: block;
   margin-bottom: 0.15rem;
 }
@@ -4342,7 +4584,7 @@ a:hover {
 
 .shipping-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--indigo-600), var(--coral-500));
+  background: linear-gradient(90deg, var(--primary-600), var(--accent-500));
   border-radius: 3px;
   transition: width 0.4s ease;
 }
@@ -4370,7 +4612,7 @@ a:hover {
   }
   50% {
     transform: scale(1.15);
-    color: var(--coral-500);
+    color: var(--accent-500);
   }
   100% {
     transform: scale(1);
@@ -4383,7 +4625,7 @@ a:hover {
   margin-top: 0.75rem;
   padding: 0.6rem 0.75rem;
   background: rgba(63, 81, 181, 0.06);
-  border-left: 3px solid var(--indigo-500);
+  border-left: 3px solid var(--primary-500);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 0.78rem;
   line-height: 1.5;
@@ -4395,7 +4637,7 @@ a:hover {
   border-radius: 3px;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 
 /* ─── Event Log Meaning Line ─────────────────────────────── */
@@ -4410,7 +4652,7 @@ a:hover {
 
 /* ─── Story Highlight (generic) ───────────────────────────── */
 .story-highlight {
-  outline: 3px solid var(--coral-500) !important;
+  outline: 3px solid var(--accent-500) !important;
   outline-offset: 4px;
   box-shadow: 0 0 20px rgba(255, 107, 107, 0.3) !important;
   transition: all 0.4s ease;
@@ -4478,7 +4720,7 @@ a:hover {
 
 /* ─── Story Button Highlight ─────────────────────────────── */
 .story-highlight-btn {
-  outline: 3px solid var(--coral-500) !important;
+  outline: 3px solid var(--accent-500) !important;
   outline-offset: 4px;
   box-shadow: 0 0 20px rgba(255, 107, 107, 0.4) !important;
   animation: pulseBtn 0.8s ease infinite;
@@ -4589,12 +4831,12 @@ a:hover {
   transition: color 0.15s;
 }
 .result-type-tab:hover {
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 /* No background or shadow here — the thumb draws those. Declared after :hover, at
    equal specificity, so the selected segment keeps its colour when hovered. */
 .result-type-tab.active {
-  color: var(--indigo-800);
+  color: var(--primary-800);
 }
 
 /* The slide is decoration; honour a reduced-motion preference by cutting it. */
@@ -4615,8 +4857,8 @@ a:hover {
   font-weight: 600;
 }
 .result-type-tab.active .result-type-count {
-  background: var(--indigo-50);
-  color: var(--indigo-700);
+  background: var(--primary-50);
+  color: var(--primary-700);
 }
 
 /* ─── Blog (cms_page) ────────────────────────────────────── */
@@ -4671,8 +4913,8 @@ a:hover {
    toggle needs a selected state, and a browse chip carries its facet count. */
 .filter-chip-selected,
 .filter-chip-selected:hover {
-  background: var(--indigo-800);
-  border-color: var(--indigo-800);
+  background: var(--primary-800);
+  border-color: var(--primary-800);
   color: white;
 }
 .filter-chip-count {
@@ -4706,7 +4948,7 @@ a:hover {
 .blog-card-image {
   position: relative;
   height: 180px;
-  background: linear-gradient(135deg, var(--indigo-50), var(--gray-100));
+  background: linear-gradient(135deg, var(--primary-50), var(--gray-100));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4728,7 +4970,7 @@ a:hover {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  background: var(--indigo-800);
+  background: var(--primary-800);
   color: white;
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-pill);
@@ -4788,7 +5030,7 @@ a:hover {
   height: 320px;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: linear-gradient(135deg, var(--indigo-50), var(--gray-100));
+  background: linear-gradient(135deg, var(--primary-50), var(--gray-100));
 }
 .blog-post-hero img {
   width: 100%;
@@ -4813,8 +5055,8 @@ a:hover {
 }
 
 .blog-post-badge {
-  background: var(--indigo-100);
-  color: var(--indigo-800);
+  background: var(--primary-100);
+  color: var(--primary-800);
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-pill);
   font-size: 0.7rem;
@@ -4826,7 +5068,7 @@ a:hover {
   font-size: 1.05rem;
   line-height: 1.7;
   color: var(--gray-700);
-  border-left: 3px solid var(--coral-500);
+  border-left: 3px solid var(--accent-500);
   padding-left: 1rem;
 }
 
@@ -4874,8 +5116,8 @@ a:hover {
   cursor: default;
 }
 .blog-post-tags .filter-chip:hover {
-  border-color: var(--indigo-100);
-  color: var(--indigo-700);
+  border-color: var(--primary-100);
+  color: var(--primary-700);
 }
 
 .blog-post-back {
@@ -4914,7 +5156,7 @@ a:hover {
    when the query isn't in the title verbatim. */
 .autocomplete-mark {
   background: transparent;
-  color: var(--coral-600);
+  color: var(--accent-600);
   font-weight: 700;
 }
 
@@ -4982,12 +5224,12 @@ a:hover {
   font-size: 1rem;
   color: var(--gray-900);
   background: var(--white);
-  border: 2px solid var(--indigo-100);
+  border: 2px solid var(--primary-100);
   border-radius: var(--radius-pill);
 }
 .vector-search-input:focus {
   outline: none;
-  border-color: var(--indigo-500);
+  border-color: var(--primary-500);
 }
 
 .vector-search-submit {
@@ -4996,13 +5238,13 @@ a:hover {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--white);
-  background: var(--indigo-800);
+  background: var(--primary-800);
   border: none;
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .vector-search-submit:hover {
-  background: var(--indigo-700);
+  background: var(--primary-700);
 }
 
 .vector-suggestions {
@@ -5023,19 +5265,19 @@ a:hover {
   padding: 0.3rem 0.85rem;
   font-family: var(--font-sans);
   font-size: 0.8rem;
-  color: var(--indigo-800);
-  background: var(--indigo-50);
-  border: 1px solid var(--indigo-100);
+  color: var(--primary-800);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-100);
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .vector-suggestion:hover {
-  background: var(--indigo-100);
+  background: var(--primary-100);
 }
 .vector-suggestion.is-active {
   color: var(--white);
-  background: var(--indigo-800);
-  border-color: var(--indigo-800);
+  background: var(--primary-800);
+  border-color: var(--primary-800);
 }
 
 .vector-compare {
@@ -5057,7 +5299,7 @@ a:hover {
   border-top: 3px solid var(--gray-400);
 }
 .vector-panel--vector {
-  border-top-color: var(--coral-500);
+  border-top-color: var(--accent-500);
 }
 
 .vector-panel-head {
@@ -5132,7 +5374,7 @@ a:hover {
   border-bottom: none;
 }
 .vector-row:hover {
-  background: var(--indigo-50);
+  background: var(--primary-50);
 }
 
 .vector-row-rank {
@@ -5179,7 +5421,7 @@ a:hover {
   text-overflow: ellipsis;
 }
 .vector-row-link:hover .vector-row-name {
-  color: var(--indigo-700);
+  color: var(--primary-700);
 }
 
 .vector-row-score {
@@ -5303,7 +5545,7 @@ a:hover {
     padding: 0.5rem 0.25rem;
     border: none;
     background: none;
-    color: var(--indigo-700);
+    color: var(--primary-700);
     font-family: var(--font-sans);
     font-size: 0.9rem;
     font-weight: 600;
@@ -5339,7 +5581,7 @@ a:hover {
   }
   .search-overlay-tab.active {
     background: var(--white);
-    color: var(--indigo-700);
+    color: var(--primary-700);
     box-shadow: var(--shadow-sm);
   }
   .search-overlay-panel[data-tab='products'] .search-overlay-col-suggestions,
