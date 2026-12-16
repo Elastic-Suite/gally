@@ -210,6 +210,18 @@ test('Pages > Merchandising > Recommenders > Auto recommenders', { tag: ['@premi
             await similarityBoostRule.expectToBeVisible(false)
           })
 
+          await test.step('Switching off the similarity switches off its boost', async () => {
+            await enableSimilarityBoostSwitch.enable()
+            await enableSimilaritySwitch.disable()
+            await enableSimilarityBoostSwitch.expectToBeChecked(false)
+            await enableSimilarityBoostSwitch.expectToBeDisabled()
+            // Switching on the similarity again does not switch on its boost.
+            await enableSimilaritySwitch.enable()
+            await enableSimilarityBoostSwitch.expectToBeChecked(false)
+            await enableSimilarityBoostSwitch.expectToBeDisabled(false)
+            await similarityBoostRule.expectToBeVisible(false)
+          })
+
           await test.step('Add similarity conditions relative to the source product', async () => {
             const categoryIndex = await similarityRule.addAttributeRule(texts.rules.category)
             await similarityRule.expectOperatorsToBe(categoryIndex, [
