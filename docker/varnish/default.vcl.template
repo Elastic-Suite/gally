@@ -119,6 +119,14 @@ sub vcl_deliver {
     # unset resp.http.Cache-Tags;
 }
 
+sub vcl_backend_fetch {
+    # The conversation endpoint streams server-sent events and stays silent while the model
+    # thinks, often longer than the 2s between_bytes_timeout of the backend.
+    if (bereq.url ~ "/conversation/stream(\?|$)") {
+        set bereq.between_bytes_timeout = 120s;
+    }
+}
+
 sub vcl_backend_response {
     # Ban lurker friendly header
     set beresp.http.url = bereq.url;

@@ -45,5 +45,19 @@
       "price__price": "Price",
       "stock__status": "Availability"
     }
+  },
+  "chat": {
+    "open": "Ask",
+    "title": "Shopping assistant",
+    "intro": "Tell me what you are looking for, in your own words.",
+    "placeholder": "Describe what you need...",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "newConversation": "New conversation",
+    "error": "The assistant is not reachable right now.",
+    "seeCategory": "See the category: {{name}}",
+    "viewCart": "View cart ({{count}})",
+    "aboutProduct": "Tell me about this product",
+    "helpCategory": "Help me choose in this category"
   }
 }

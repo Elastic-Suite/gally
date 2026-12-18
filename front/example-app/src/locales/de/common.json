@@ -45,5 +45,19 @@
       "price__price": "Preis",
       "stock__status": "Verfügbarkeit"
     }
+  },
+  "chat": {
+    "open": "Fragen",
+    "title": "Einkaufsassistent",
+    "intro": "Sagen Sie mir in Ihren eigenen Worten, was Sie suchen.",
+    "placeholder": "Beschreiben Sie, was Sie brauchen...",
+    "send": "Senden",
+    "thinking": "Denke nach...",
+    "newConversation": "Neues Gespräch",
+    "error": "Der Assistent ist gerade nicht erreichbar.",
+    "seeCategory": "Zur Kategorie: {{name}}",
+    "viewCart": "Warenkorb ansehen ({{count}})",
+    "aboutProduct": "Erzähl mir von diesem Produkt",
+    "helpCategory": "Hilf mir, in dieser Kategorie zu wählen"
   }
 }

@@ -11,6 +11,7 @@ import Footer from './Footer'
 import RouteSkeleton from './RouteSkeleton'
 import ScrollToTop from './ScrollToTop'
 import { EXPLAIN_ENABLED } from '../sdk/explain'
+import ChatPanel, { ChatPanelProvider } from './ChatPanel'
 
 // The demo scaffolding is kept out of the server payload deliberately: it has zero SEO
 // value and is pure client behaviour, so a crawler reads a page containing only the
@@ -57,32 +58,35 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <EventLogProvider>
-      <ScrollToTop />
-      <div className={`app-layout mode-${audience}`}>
-        <Header />
-        {/* Replaces the page rather than covering it, which is what the Suspense fallback
+      <ChatPanelProvider>
+        <ScrollToTop />
+        <div className={`app-layout mode-${audience}`}>
+          <Header />
+          {/* Replaces the page rather than covering it, which is what the Suspense fallback
             did too: the outgoing page's data is already stale, and keeping it mounted under
             an overlay would leave its effects — tracking included — running against a route
             the user has left. */}
-        <main
-          className="main-content"
-          data-navigating={pendingSkeleton ? '' : undefined}
-        >
-          {pendingSkeleton ?? children}
-        </main>
-        <Footer />
-        {mounted && (
-          <>
-            <div className="expert-only">
-              <EventLog />
-            </div>
-            <TrackingInsights />
-            {/* Off until the explain token comes from the server, see ../sdk/explain */}
-            {EXPLAIN_ENABLED && <SearchExplain />}
-            <StoryCompanion />
-          </>
-        )}
-      </div>
+          <main
+            className="main-content"
+            data-navigating={pendingSkeleton ? '' : undefined}
+          >
+            {pendingSkeleton ?? children}
+          </main>
+          <Footer />
+          <ChatPanel />
+          {mounted && (
+            <>
+              <div className="expert-only">
+                <EventLog />
+              </div>
+              <TrackingInsights />
+              {/* Off until the explain token comes from the server, see ../sdk/explain */}
+              {EXPLAIN_ENABLED && <SearchExplain />}
+              <StoryCompanion />
+            </>
+          )}
+        </div>
+      </ChatPanelProvider>
     </EventLogProvider>
   )
 }

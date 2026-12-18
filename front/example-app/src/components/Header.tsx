@@ -11,6 +11,7 @@ import CategoryNav from './CategoryNav'
 import BrandLockup from './BrandLockup'
 import SectionLinks from './SectionLinks'
 import Icon from './Icon'
+import { ChatToggle } from './ChatPanel'
 
 export default function Header() {
   const { t } = useTranslation('common')
@@ -125,6 +126,8 @@ export default function Header() {
               ))}
             </select>
           </div>
+
+          <ChatToggle />
 
           {/* Icon only on screen; the label stays in the accessible name as visually hidden
               text rather than aria-label, so the count after it is announced too. */}
