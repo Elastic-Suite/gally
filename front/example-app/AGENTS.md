@@ -6,12 +6,13 @@ applyTo: '**'
 
 React 19 + TypeScript + **Next.js 16 App Router** showcase for `@elastic-suite/gally-sdk`.
 
-Routes live in `app/[locale]/**/page.tsx` as thin re-exports; the components they render live in
-`src/views/` (named `views`, not `pages`, because Next would claim `src/pages` as the Pages Router).
-`product/[sku]`, `blog/[id]` and `category/[code]` are **Server Components** that fetch, emit
-metadata and JSON-LD, and hand the data down as `initialData` — see
-`docs/specs/feature-rsc-shells-phase3.md`. Everything else still renders client-side behind the
-`'use client'` boundary in `app/providers.tsx`. Phase history:
+Routes live in `app/[locale]/**/page.tsx`; the components they render live in `src/views/` (named
+`views`, not `pages`, because Next would claim `src/pages` as the Pages Router). Every route is an
+async **Server Component**: it resolves the catalog code (a real 404 when it is unknown), writes the
+page metadata, then renders its view. `product/[sku]`, `blog/[id]`, `category/[code]` and `search`
+(when there is a query) also fetch on the server and hand the data down as `initialData`; the
+first three emit JSON-LD too - see `docs/specs/feature-rsc-shells-phase3.md`. The other views fetch
+client-side behind the `'use client'` boundary in `app/providers.tsx`. Phase history:
 `docs/specs/feature-nextjs-migration-phase1.md`, `docs/specs/feature-locale-segment-phase2.md`,
 `docs/specs/feature-rsc-shells-phase3.md`, plan in `docs/specs/plan-ssr-seo.md`.
 
@@ -22,8 +23,10 @@ from `src/components/` only a component that uses no hooks (`JsonLd`) or one mar
 (`AppShell`). Server fetchers in `src/sdk/server.ts` must mirror the matching hook's request shape
 exactly, or the server-rendered page and the hydrated one disagree.
 
-**The URL's first segment is the localized-catalog code** (`com_fr`, `com_en`, `fr_fr`, `fr_en`,
-`en_fr`, `en_en`) and it is resolved on the server in `app/[locale]/layout.tsx`. Two rules follow:
+**The URL's first segment is the localized-catalog code** (`papershop_fr`, `fashion_en`,
+`toolbox_de`..., or `com_fr`, `en_en`... in the default set; only the loaded sets exist, full table in
+`docs/sdk-reference.md`) and it is resolved on the server in `app/[locale]/layout.tsx`. The layout
+also sets the shop's mood (`data-mood`, from `src/sdk/catalogMoods.ts`). Two rules follow:
 
 -   Link with `src/components/LocaleLink.tsx` (import it as `Link`), never `next/link` directly, and
     use `useLocaleHref()` for `router.push`. A raw link drops the segment and resets the visitor to
@@ -45,11 +48,13 @@ ritual. It defers to this file and `docs/`.
 | You need                                                      | Read                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------- |
 | SDK/API facts and gotchas, product data shape, demo catalogs  | `docs/sdk-reference.md`                               |
-| Palette, typography, component patterns, tokens               | `docs/design-system.md`                               |
+| Palette, typography, component patterns, tokens, shop moods   | `docs/design-system.md`                               |
 | Routes, source layout, feature → file                         | `docs/architecture.md` (regenerate-able, lower trust) |
-| The feature or bug you are touching                           | `docs/specs/feature-*.md` / `docs/specs/bugfix-*.md`  |
+| The feature you are touching                                  | `docs/specs/feature-*.md`                             |
+| Why a lasting rule exists (ADRs, by topic)                    | `docs/decisions/README.md`                            |
+| A known bug not fixed yet (delete its file with the fix)      | `docs/bugs/README.md`                                 |
 | What is deliberately not built yet                            | `missing-features.md`                                 |
-| Running the demo by hand                                      | `DEMO.md`                                             |
+| Running the demo by hand, per shop                            | `api/packages/gally-sample-data/guides/{en,fr}/`      |
 | The paused guided demo (story, intro, audience modes)         | `docs/specs/feature-guided-demo-rebuild.md`           |
 | Installing and starting the app                               | `README.md`                                           |
 | The wider monorepo — five git repos, Docker topology, backend | `../../AGENTS.md`                                     |
@@ -79,17 +84,18 @@ Verify **inside the Docker stack** — never `npm run build` on the host, packag
 works in the `example` container:
 
 ```bash
-make logs s=example                       # confirm `✓ Ready` / `✓ Compiled`, no ⨯ lines
+docker compose logs --timestamps --tail=200 example   # confirm `✓ Ready` / `✓ Compiled`, no ⨯ lines
 docker compose exec example sh -c "cd /usr/src/front/example-app && npx tsc --noEmit"
 ```
 
 `docker compose logs` prints UTC while `--since=<n>s` is computed against local time, so a short
 window can pull in log lines far older than it claims. Use `--timestamps` before believing an error
-is current — stale CRA webpack errors sat in that buffer for the whole migration.
+is current — stale CRA webpack errors sat in that buffer for the whole migration. `make logs` is
+no help here: it starts at `--tail=0`, so it never shows the startup `Ready` line.
 
-New-file rule: a client component reached from a route must carry `'use client'` **itself**. An
-`app/**/page.tsx` re-export does not pass client-ness down the import, and the failure is a 500 at
-request time, not a build error.
+New-file rule: a client component reached from a route must carry `'use client'` **itself**. The
+server `app/**/page.tsx` that renders it does not make it a client component, and the failure is a
+500 at request time, not a build error.
 
 No new errors or warnings · tracking preserved · no new hardcoded hex/px/font-size · no new visual
 primitive · call sites of any changed prop checked · facets still responsive.
