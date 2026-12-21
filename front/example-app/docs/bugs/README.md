@@ -14,7 +14,6 @@ All observations below were made on 2026-11-13, in headless Chromium, on `papers
 
 -   [Cart remove button goes off screen on phones](cart-remove-button-off-screen-on-phones.md) - bug
 -   [Intro screen never shows, so the event log is never visible](intro-screen-never-shows.md) - bug
--   [Search falls back to `'*'`, which returns part of the catalog](search-wildcard-fallback-returns-a-subset.md) - bug
 -   [Homepage sliders and blog list are rendered only in the browser](homepage-and-blog-list-not-server-rendered.md) - improvement
 -   [Autocomplete popup is taller than the screen](autocomplete-popup-taller-than-screen.md) - design question
 -   [Variant selector may announce raw attribute codes](variant-selector-raw-codes-in-aria-label.md) - to check

@@ -96,11 +96,10 @@ posts + 7 legacy buying guides). Everything below differs from the product path:
     `author__value`, `tags__value`. A facet **excludes its own active filter** from its own
     aggregation (picking a content type keeps both content types listed) while narrowing the
     others — so browse chips can be rendered straight from the response.
--   **⚠️ Source-field changes need a cache flush, not just a reindex.** The filterable-field list
-    is cached per entity (`MetadataSourceFieldProviderCache`). After loading new source fields,
-    `bin/console cache:pool:clear --all` — from the host, `make sf c="cache:pool:clear --all"`.
-    Otherwise the new facets silently never appear in `aggregations`, even though the documents
-    and mapping are correct.
+-   Source-field changes need a reindex. The filterable-field list is cached per entity
+    (`MetadataSourceFieldProviderCache`), and Gally clears that cache itself on every source field
+    or label write. If new facets still never appear in `aggregations` though the documents and
+    mapping are correct, clear it by hand: `make sf c="cache:pool:clear --all"`.
 -   CMS `image` values are product media paths → build the URL with `mediaUrl(config, path)`, like a product image.
 
 ## Product Data Shape
