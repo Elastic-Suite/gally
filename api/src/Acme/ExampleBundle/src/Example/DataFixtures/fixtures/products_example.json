@@ -75,14 +75,14 @@
           },
           {
             "category_id": 3,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Gear",
             "category_uid": "Mw=="
           },
           {
             "category_id": 4,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Bags",
             "category_uid": "NA=="
@@ -201,21 +201,21 @@
           },
           {
             "category_id": 3,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Gear",
             "category_uid": "Mw=="
           },
           {
             "category_id": 4,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Bags",
             "category_uid": "NA=="
           },
           {
             "category_id": 7,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Collections",
             "category_uid": "Nw=="
@@ -412,21 +412,21 @@
           },
           {
             "category_id": 3,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Gear",
             "category_uid": "Mw=="
           },
           {
             "category_id": 4,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Bags",
             "category_uid": "NA=="
           },
           {
             "category_id": 7,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Collections",
             "category_uid": "Nw=="
@@ -623,21 +623,21 @@
           },
           {
             "category_id": 3,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Gear",
             "category_uid": "Mw=="
           },
           {
             "category_id": 4,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Bags",
             "category_uid": "NA=="
           },
           {
             "category_id": 7,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Collections",
             "category_uid": "Nw=="
@@ -834,21 +834,21 @@
           },
           {
             "category_id": 3,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Gear",
             "category_uid": "Mw=="
           },
           {
             "category_id": 4,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Bags",
             "category_uid": "NA=="
           },
           {
             "category_id": 7,
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Collections",
             "category_uid": "Nw=="
