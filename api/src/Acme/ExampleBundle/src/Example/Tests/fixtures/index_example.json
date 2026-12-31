@@ -312,7 +312,7 @@
               "is_blacklisted": {
                 "type": "boolean"
               },
-              "is_parent": {
+              "is_assigned": {
                 "type": "boolean"
               },
               "is_virtual": {
